@@ -18,7 +18,7 @@ import { ScenePack } from '../components/cards/ScenePack';
 import { useNoel } from '../data/noel';
 
 const FOND_NOEL = `${import.meta.env.BASE_URL}avent/fond-noel.webp`;
-const ULYSSE_COUCOU = `${import.meta.env.BASE_URL}ulysse-coucou-ep.webp`;
+const ULYSSE_COUCOU = `${import.meta.env.BASE_URL}ulysse-accueil.webp`;
 
 /** Salutation d'Ulysse selon l'heure de la journée. */
 export function salut(now: Date, prenom?: string) {
