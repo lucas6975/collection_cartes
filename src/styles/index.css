@@ -496,6 +496,19 @@
     translate: 0 -3px;
   }
 }
+.coucou-trait {
+  animation: coucou-trait 1.1s ease-in-out infinite;
+}
+@keyframes coucou-trait {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  40%,
+  60% {
+    opacity: 1;
+  }
+}
 .podium-halo {
   animation: podium-halo 1.8s ease-in-out infinite alternate;
 }
@@ -673,6 +686,7 @@
   .pt-flotte,
   .podium-rayons,
   .podium-halo,
+  .coucou-trait,
   .podium-confetti,
   .podium-reflet,
   .pt-etincelle,

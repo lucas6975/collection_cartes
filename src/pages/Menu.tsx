@@ -2,7 +2,6 @@ import { ArrowRight, CalendarDays, Gift, Layers } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { MASCOTTE_URL } from '../components/cards/CardBack';
 import { RejoindreCoalition } from '../components/Coalition';
 import { BanniereJeudiFou } from '../components/JeudiFou';
 import { RoueAccueil } from '../components/roue/RoueAccueil';
@@ -14,13 +13,12 @@ import { useAvent } from '../avent/progress';
 import { NOEL, Neige } from '../avent/ui';
 import { useIdentite } from '../data/identite';
 import { useGame } from '../data/store';
-import { cx } from '../components/ui/primitives';
 import { packDuJourOuvert } from '../domain/packs';
 import { ScenePack } from '../components/cards/ScenePack';
 import { useNoel } from '../data/noel';
-import { FOND_HERO_NOEL, ULYSSE_NOEL_URL } from '../components/noel/Noel';
 
 const FOND_NOEL = `${import.meta.env.BASE_URL}avent/fond-noel.webp`;
+const ULYSSE_COUCOU = `${import.meta.env.BASE_URL}ulysse-coucou.webp`;
 
 /** Salutation d'Ulysse selon l'heure de la journée. */
 export function salut(now: Date, prenom?: string) {
@@ -54,63 +52,66 @@ export function Menu() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      {/* Accueil d'Ulysse */}
+      {/* Accueil d'Ulysse : il fait coucou et salue selon l'heure. */}
       <motion.section
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className={cx(
-          'relative flex items-center gap-4 overflow-hidden rounded-3xl px-5 py-5 text-white sm:gap-8 sm:px-10 sm:py-6',
-        )}
-        style={{
-          background: noel
-            ? FOND_HERO_NOEL
-            : 'linear-gradient(125deg, #2563A6 0%, #153E75 55%, #0B2347 100%)',
-        }}
+        className="relative h-[236px] overflow-hidden rounded-3xl text-white sm:h-[290px]"
+        style={{ background: 'linear-gradient(125deg, #0B3C86 0%, #062A66 55%, #041F4F 100%)' }}
       >
-        <div
-          className="absolute inset-0 opacity-[0.07]"
-          style={{
-            backgroundImage: 'radial-gradient(#fff 1px, transparent 1.2px)',
-            backgroundSize: '18px 18px',
-          }}
-        />
-        {noel && <Neige flocons={10} />}
-        <div className="relative shrink-0">
-          <motion.img
-            src={noel ? ULYSSE_NOEL_URL : MASCOTTE_URL}
-            alt="Ulysse, la mascotte"
-            className="h-28 w-auto drop-shadow-[0_10px_18px_rgba(0,0,0,0.45)] sm:h-40"
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ type: 'spring', stiffness: 140, damping: 14, delay: 0.1 }}
+        <motion.div
+          className="absolute inset-y-0 -left-[9%] sm:left-0"
+          initial={{ x: -24, opacity: 0 }}
+          animate={{ x: 0, opacity: 1 }}
+          transition={{ type: 'spring', stiffness: 120, damping: 16, delay: 0.05 }}
+        >
+          <img
+            src={ULYSSE_COUCOU}
+            alt="Ulysse, la mascotte, fait coucou"
+            className="h-full w-auto max-w-none"
+            style={{
+              maskImage: 'linear-gradient(90deg, #000 85%, transparent)',
+              WebkitMaskImage: 'linear-gradient(90deg, #000 85%, transparent)',
+            }}
           />
-          {/* Ulysse fait coucou */}
-          <motion.span
-            className="absolute -right-3 -top-1 origin-[70%_90%] text-3xl drop-shadow-[0_3px_4px_rgba(0,0,0,0.35)]"
+          {/* Traits « coucou » qui clignotent près de la main. */}
+          <svg
+            viewBox="0 0 1536 1024"
+            className="pointer-events-none absolute inset-0 size-full"
             aria-hidden
-            initial={{ rotate: 0 }}
-            animate={{ rotate: [0, 22, -8, 22, -8, 18, 0] }}
-            transition={{ duration: 1.6, delay: 0.5, repeat: Infinity, repeatDelay: 4 }}
           >
-            👋
-          </motion.span>
-        </div>
-        <div className="relative min-w-0">
+            {['M150 238 L178 282', 'M132 300 L176 308', 'M196 214 L206 262'].map((d, i) => (
+              <path
+                key={d}
+                d={d}
+                stroke="#FFE600"
+                strokeWidth="14"
+                strokeLinecap="round"
+                className="coucou-trait"
+                style={{ animationDelay: `${i * 0.15}s` }}
+              />
+            ))}
+          </svg>
+        </motion.div>
+        {noel && <Neige flocons={14} />}
+        <div className="absolute inset-y-0 right-0 left-[52%] flex flex-col justify-center pr-3.5 sm:left-[430px] sm:pr-8">
           <motion.div
-            className="mb-2.5 rounded-[18px] rounded-bl-[4px] bg-white px-3.5 py-2.5 shadow-[0_8px_18px_rgba(0,0,0,0.25)]"
-            initial={{ opacity: 0, scale: 0.85, y: 6 }}
+            className="mb-2.5 rounded-[18px] rounded-bl-[4px] bg-white px-3 py-2 shadow-[0_8px_18px_rgba(0,0,0,0.3)]"
+            initial={{ opacity: 0, scale: 0.8, y: 6 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ type: 'spring', stiffness: 220, damping: 16, delay: 0.3 }}
+            transition={{ type: 'spring', stiffness: 220, damping: 15, delay: 0.35 }}
           >
-            <p className="font-display text-[17px] font-extrabold leading-tight text-navy-950 sm:text-xl">
+            <p className="font-display text-[16px] leading-tight font-extrabold text-navy-950 sm:text-xl">
               {salut(now, identite?.prenom)}
             </p>
-            <p className="mt-0.5 text-[13px] leading-snug text-ink/70">
+            <p className="mt-0.5 text-[12px] leading-snug text-ink/70 sm:text-[13px]">
               {sousTitre({ packOuvert, caseDuJour: !!duJour && !caseFaite, caseFaite })}
             </p>
           </motion.div>
-          <h1 className="font-display text-3xl font-extrabold sm:text-4xl">Team Ulysse</h1>
-          <p className="font-display text-[15px] font-bold italic text-sun sm:text-lg">
+          <h1 className="font-display text-[26px] leading-tight font-extrabold sm:text-4xl">
+            Team Ulysse
+          </h1>
+          <p className="font-display text-[13px] leading-snug font-bold text-sun italic sm:text-lg">
             La sécurité, notre Odyssée
           </p>
         </div>
