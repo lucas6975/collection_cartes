@@ -17,7 +17,7 @@ import { packDuJourOuvert } from '../domain/packs';
 import { ScenePack } from '../components/cards/ScenePack';
 import { useNoel } from '../data/noel';
 
-const FOND_NOEL = `${import.meta.env.BASE_URL}avent/fond-noel.webp`;
+const ULYSSE_AVENT = `${import.meta.env.BASE_URL}avent/ulysse-noel-carte.webp`;
 const ULYSSE_COUCOU = `${import.meta.env.BASE_URL}ulysse-accueil.webp`;
 
 /** Salutation d'Ulysse selon l'heure de la journée. */
@@ -134,45 +134,54 @@ export function Menu() {
         >
           <Link
             to="/avent"
-            className="group relative flex h-full min-h-72 flex-col overflow-hidden rounded-3xl p-6 text-white shadow-lift transition-transform hover:-translate-y-1"
-            style={{ background: `linear-gradient(170deg, #173A6B, ${NOEL.nuit})` }}
+            className="group relative flex h-full flex-col overflow-hidden rounded-3xl text-white shadow-lift transition-transform hover:-translate-y-1"
+            style={{ background: `linear-gradient(180deg, #173A6B, ${NOEL.nuit})` }}
           >
-            <img
-              src={FOND_NOEL}
-              alt=""
-              className="absolute inset-0 size-full object-cover opacity-45 transition-transform duration-500 group-hover:scale-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0B1F3F] via-[#0B1F3F]/60 to-transparent" />
-            <Neige flocons={22} />
-            <div className="relative">
+            {/* Ulysse en bonnet de Noël devant le sapin. */}
+            <div className="relative aspect-[1604/873] w-full shrink-0 overflow-hidden">
+              <img
+                src={ULYSSE_AVENT}
+                alt=""
+                className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              {/* L'étoile du sapin scintille. */}
+              <span className="avent-etoile absolute top-[2%] left-[66%] size-[9%] rounded-full bg-[#FFE58A] mix-blend-screen blur-md" />
+              <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#0F2B52] to-transparent" />
+            </div>
+            <div className="relative -mt-3 flex flex-1 flex-col px-5 pb-5">
               <span
-                className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white"
+                className="inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-extrabold tracking-wider text-white uppercase"
                 style={{ background: NOEL.rouge }}
               >
                 <Gift size={12} /> Décembre {ANNEE_AVENT}
               </span>
-              <h2 className="mt-3 font-display text-2xl font-extrabold leading-tight sm:text-3xl">
+              <h2 className="mt-3 font-display text-2xl leading-tight font-extrabold sm:text-3xl">
                 Calendrier de l’Avent
               </h2>
-              <p className="mt-2 max-w-xs text-sm text-white/80">
+              <p className="mt-1.5 max-w-xs text-sm text-white/80">
                 Une case par jour, un défi sécurité à relever.
               </p>
+              <div className="mt-auto pt-4">
+                <p className="text-sm font-semibold text-white/90">
+                  {duJour
+                    ? caseFaite
+                      ? `Case du ${duJour} déjà relevée · ${Object.keys(avent).length}/${JOURS.length}`
+                      : `La case du ${duJour} décembre est ouverte !`
+                    : avantDebut > 0
+                      ? `Ouverture dans ${avantDebut} jour${avantDebut > 1 ? 's' : ''} · le mardi 1er décembre`
+                      : `${Object.keys(avent).length}/${JOURS.length} cases relevées`}
+                </p>
+                <span className="mt-3 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-navy-950 shadow-lg">
+                  <CalendarDays size={16} /> Voir le calendrier{' '}
+                  <ArrowRight
+                    size={16}
+                    className="transition-transform group-hover:translate-x-1"
+                  />
+                </span>
+              </div>
             </div>
-            <div className="relative mt-auto pt-6">
-              <p className="text-sm font-semibold text-white/90">
-                {duJour
-                  ? caseFaite
-                    ? `Case du ${duJour} déjà relevée · ${Object.keys(avent).length}/${JOURS.length}`
-                    : `La case du ${duJour} décembre est ouverte !`
-                  : avantDebut > 0
-                    ? `Ouverture dans ${avantDebut} jour${avantDebut > 1 ? 's' : ''} · le mardi 1er décembre`
-                    : `${Object.keys(avent).length}/${JOURS.length} cases relevées`}
-              </p>
-              <span className="mt-3 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-navy-950 shadow-lg">
-                <CalendarDays size={16} /> Voir le calendrier{' '}
-                <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
-              </span>
-            </div>
+            {/* La neige tombe sur toute la carte. */}
+            <Neige flocons={70} />
           </Link>
         </motion.div>
 
