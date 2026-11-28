@@ -5,7 +5,6 @@ import { Link } from 'react-router';
 import { ApiError, api } from '../data/api';
 import { useNombreVolontaires } from '../pages/CoalitionAdmin';
 import { useIdentite } from '../data/identite';
-import { MASCOTTE_URL } from './cards/CardBack';
 import { Modal, useToast } from './ui/overlay';
 import { Button } from './ui/primitives';
 
@@ -50,6 +49,89 @@ const champ =
 /** Encadré du menu : « Rejoins la coalition Team Ulysse ». */
 const IMAGE_COALITION = `${import.meta.env.BASE_URL}coalition-equipe.webp`;
 
+/** Ulysse accueille les volontaires : « Moi ! », « Bienvenue ! » et des « +1 » qui montent. */
+export function SceneCoalition() {
+  return (
+    <div className="relative aspect-[1672/941] w-full overflow-hidden">
+      <img src={IMAGE_COALITION} alt="" className="absolute inset-0 size-full object-cover" />
+      <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#1F7A4D] to-transparent" />
+      <svg
+        viewBox="0 0 1672 941"
+        className="pointer-events-none absolute inset-0 size-full"
+        aria-hidden
+      >
+        {/* « Moi ! » : la volontaire qui lève la main. */}
+        <g className="coal-bulle" style={{ animationDelay: '0.4s' }}>
+          <path
+            d="M470 40 h190 a34 34 0 0 1 34 34 v52 a34 34 0 0 1 -34 34 h-120 l-46 38 l8 -38 h-32 a34 34 0 0 1 -34 -34 v-52 a34 34 0 0 1 34 -34 z"
+            fill="#FFFFFF"
+            stroke="#0E4D31"
+            strokeWidth="7"
+          />
+          <text
+            x="565"
+            y="122"
+            textAnchor="middle"
+            fontSize="68"
+            fontWeight="900"
+            fill="#1F7A4D"
+            fontFamily="system-ui, sans-serif"
+          >
+            Moi !
+          </text>
+        </g>
+        {/* « Bienvenue ! » : Ulysse accueille. */}
+        <g className="coal-bulle" style={{ animationDelay: '1.8s' }}>
+          <path
+            d="M1220 18 h330 a34 34 0 0 1 34 34 v52 a34 34 0 0 1 -34 34 h-250 l-40 40 l4 -40 h-44 a34 34 0 0 1 -34 -34 v-52 a34 34 0 0 1 34 -34 z"
+            fill="#F5C542"
+            stroke="#0E4D31"
+            strokeWidth="7"
+          />
+          <text
+            x="1385"
+            y="98"
+            textAnchor="middle"
+            fontSize="58"
+            fontWeight="900"
+            fill="#0E2A1C"
+            fontFamily="system-ui, sans-serif"
+          >
+            Bienvenue !
+          </text>
+        </g>
+        {/* « +1 » qui montent : la coalition s'agrandit. */}
+        {[
+          [190, 800, 0],
+          [700, 780, 0.9],
+          [450, 830, 1.8],
+        ].map(([x, y, d]) => (
+          <g key={x} className="coal-plus" style={{ animationDelay: `${d}s` }}>
+            <circle cx={x} cy={y} r="62" fill="#22C55E" stroke="#FFFFFF" strokeWidth="9" />
+            <text
+              x={x}
+              y={y + 24}
+              textAnchor="middle"
+              fontSize="68"
+              fontWeight="900"
+              fill="#FFFFFF"
+              fontFamily="system-ui, sans-serif"
+            >
+              +1
+            </text>
+          </g>
+        ))}
+      </svg>
+      <div
+        className="absolute inset-x-0 top-0 h-1.5"
+        style={{
+          background: 'repeating-linear-gradient(135deg, #F5C542 0 10px, #15171C 10px 20px)',
+        }}
+      />
+    </div>
+  );
+}
+
 export function RejoindreCoalition() {
   const { identite, codeAdmin } = useIdentite();
   const rejoint = useSyncExternalStore(store.subscribe, store.get);
@@ -86,14 +168,17 @@ export function RejoindreCoalition() {
 
   if (rejoint) {
     return (
-      <div className="flex items-center gap-3 rounded-2xl border border-success/30 bg-success/[0.07] p-4">
-        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-success text-white">
-          <Check size={20} strokeWidth={3} />
-        </span>
-        <p className="text-sm text-navy-950">
-          <b>Merci {rejoint.prenom} !</b> Tu fais partie des volontaires de la coalition Team
-          Ulysse. On revient vers toi très vite.
-        </p>
+      <div className="overflow-hidden rounded-3xl bg-gradient-to-br from-[#1F7A4D] to-[#0E4D31] text-white shadow-lift">
+        <SceneCoalition />
+        <div className="relative -mt-2 flex items-center gap-3 p-5 pt-0">
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-white text-[#1F7A4D]">
+            <Check size={20} strokeWidth={3} />
+          </span>
+          <p className="text-sm">
+            <b>Merci {rejoint.prenom} !</b> Tu fais partie des volontaires de la coalition Team
+            Ulysse. On revient vers toi très vite.
+          </p>
+        </div>
       </div>
     );
   }
@@ -108,84 +193,7 @@ export function RejoindreCoalition() {
         transition={{ delay: 0.2 }}
         className="group relative block w-full overflow-hidden rounded-3xl bg-gradient-to-br from-[#1F7A4D] to-[#0E4D31] text-left text-white shadow-lift transition-transform hover:-translate-y-0.5"
       >
-        {/* Ulysse accueille les volontaires : la scène s'anime. */}
-        <div className="relative aspect-[1672/941] w-full overflow-hidden">
-          <img src={IMAGE_COALITION} alt="" className="absolute inset-0 size-full object-cover" />
-          <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#1F7A4D] to-transparent" />
-          <svg
-            viewBox="0 0 1672 941"
-            className="pointer-events-none absolute inset-0 size-full"
-            aria-hidden
-          >
-            {/* « Moi ! » : la volontaire qui lève la main. */}
-            <g className="coal-bulle" style={{ animationDelay: '0.4s' }}>
-              <path
-                d="M470 40 h190 a34 34 0 0 1 34 34 v52 a34 34 0 0 1 -34 34 h-120 l-46 38 l8 -38 h-32 a34 34 0 0 1 -34 -34 v-52 a34 34 0 0 1 34 -34 z"
-                fill="#FFFFFF"
-                stroke="#0E4D31"
-                strokeWidth="7"
-              />
-              <text
-                x="565"
-                y="122"
-                textAnchor="middle"
-                fontSize="68"
-                fontWeight="900"
-                fill="#1F7A4D"
-                fontFamily="system-ui, sans-serif"
-              >
-                Moi !
-              </text>
-            </g>
-            {/* « Bienvenue ! » : Ulysse accueille. */}
-            <g className="coal-bulle" style={{ animationDelay: '1.8s' }}>
-              <path
-                d="M1220 18 h330 a34 34 0 0 1 34 34 v52 a34 34 0 0 1 -34 34 h-250 l-40 40 l4 -40 h-44 a34 34 0 0 1 -34 -34 v-52 a34 34 0 0 1 34 -34 z"
-                fill="#F5C542"
-                stroke="#0E4D31"
-                strokeWidth="7"
-              />
-              <text
-                x="1385"
-                y="98"
-                textAnchor="middle"
-                fontSize="58"
-                fontWeight="900"
-                fill="#0E2A1C"
-                fontFamily="system-ui, sans-serif"
-              >
-                Bienvenue !
-              </text>
-            </g>
-            {/* « +1 » qui montent : la coalition s'agrandit. */}
-            {[
-              [190, 800, 0],
-              [700, 780, 0.9],
-              [450, 830, 1.8],
-            ].map(([x, y, d]) => (
-              <g key={x} className="coal-plus" style={{ animationDelay: `${d}s` }}>
-                <circle cx={x} cy={y} r="62" fill="#22C55E" stroke="#FFFFFF" strokeWidth="9" />
-                <text
-                  x={x}
-                  y={y + 24}
-                  textAnchor="middle"
-                  fontSize="68"
-                  fontWeight="900"
-                  fill="#FFFFFF"
-                  fontFamily="system-ui, sans-serif"
-                >
-                  +1
-                </text>
-              </g>
-            ))}
-          </svg>
-          <div
-            className="absolute inset-x-0 top-0 h-1.5"
-            style={{
-              background: 'repeating-linear-gradient(135deg, #F5C542 0 10px, #15171C 10px 20px)',
-            }}
-          />
-        </div>
+        <SceneCoalition />
         <div className="relative -mt-2 p-5 pt-0">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-extrabold tracking-wider uppercase">
             <Users size={12} /> On recrute
@@ -258,15 +266,10 @@ function CoalitionPourAdmin({ code }: { code: string }) {
   return (
     <Link
       to="/coalition"
-      className="group relative flex w-full items-center gap-4 overflow-hidden rounded-3xl bg-gradient-to-br from-[#1F7A4D] to-[#0E4D31] p-5 pr-28 text-left text-white shadow-lift transition-transform hover:-translate-y-0.5 sm:pr-40"
+      className="group relative block w-full overflow-hidden rounded-3xl bg-gradient-to-br from-[#1F7A4D] to-[#0E4D31] text-left text-white shadow-lift transition-transform hover:-translate-y-0.5"
     >
-      <div
-        className="absolute inset-x-0 top-0 h-1.5"
-        style={{
-          background: 'repeating-linear-gradient(135deg, #F5C542 0 10px, #15171C 10px 20px)',
-        }}
-      />
-      <div className="relative min-w-0">
+      <SceneCoalition />
+      <div className="relative -mt-2 min-w-0 p-5 pt-0">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wider">
           <ShieldCheck size={12} /> Administrateur
         </span>
@@ -285,11 +288,6 @@ function CoalitionPourAdmin({ code }: { code: string }) {
           <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
         </span>
       </div>
-      <img
-        src={MASCOTTE_URL}
-        alt=""
-        className="pointer-events-none absolute -bottom-6 right-0 h-40 w-auto drop-shadow-[0_10px_16px_rgba(0,0,0,0.4)] sm:right-4 sm:h-48"
-      />
     </Link>
   );
 }
