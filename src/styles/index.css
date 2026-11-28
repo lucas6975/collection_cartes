@@ -496,6 +496,50 @@
     translate: 0 -3px;
   }
 }
+.coal-bulle {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 30% 100%;
+  animation: coal-bulle 3.6s ease-out infinite;
+}
+@keyframes coal-bulle {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  8% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  14%,
+  55% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  65%,
+  100% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+.coal-plus {
+  opacity: 0;
+  animation: coal-plus 2.7s ease-out infinite;
+}
+@keyframes coal-plus {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.6);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-160px) scale(0.9);
+  }
+}
 .coucou-trait {
   animation: coucou-trait 1.1s ease-in-out infinite;
 }
@@ -687,6 +731,8 @@
   .podium-rayons,
   .podium-halo,
   .coucou-trait,
+  .coal-bulle,
+  .coal-plus,
   .podium-confetti,
   .podium-reflet,
   .pt-etincelle,
