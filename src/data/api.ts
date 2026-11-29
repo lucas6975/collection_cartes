@@ -34,6 +34,19 @@ export interface EcartVisite {
   cree_le: string;
 }
 
+export interface StatsAvent {
+  inscrits: number;
+  ouvreurs_total: number;
+  jours: {
+    jour: number;
+    ouvreurs: number;
+    ouvertures: number;
+    termines: number;
+    reussis: number;
+    etoiles_moy: number | null;
+  }[];
+}
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -235,6 +248,10 @@ export const api = {
       p_etoiles: etoiles,
       p_details: details,
     }),
+  /** Note qu'un inscrit a ouvert une case du calendrier (supabase/maj-avent-ouvertures.sql). */
+  noterOuvertureCase: (jeton: string, jour: number) =>
+    rpc<null>('noter_ouverture_case', { p_jeton: jeton, p_jour: jour }),
+  adminStatsAvent: (code: string) => rpc<StatsAvent>('admin_stats_avent', { p_code: code }),
   adminResultats: (code: string) => rpc<ResultatAdmin[]>('admin_resultats', { p_code: code }),
 
   adminOffrirCarte: (code: string, participant: string, carte: string) =>

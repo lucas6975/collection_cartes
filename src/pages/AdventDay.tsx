@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight, CalendarDays, Gift, Lock, RotateCcw, Sparkles } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Button } from '../components/ui/primitives';
 import { Anomalies } from '../avent/jeux/Anomalies';
@@ -19,6 +19,7 @@ import { ANNEE_AVENT, JOURS, caseOuverte } from '../avent/jours';
 import { dateOuverture, etoilesJour } from '../avent/logic';
 import { aventStore, useAvent } from '../avent/progress';
 import { useIdentite } from '../data/identite';
+import { api } from '../data/api';
 import type { Jeu, ResultatJeu } from '../avent/types';
 import { Confetti, Etoiles, NOEL, Neige } from '../avent/ui';
 
@@ -112,9 +113,16 @@ export function AdventDay() {
   const { jour: param } = useParams();
   const navigate = useNavigate();
   const progression = useAvent();
-  const { codeAdmin } = useIdentite();
+  const { codeAdmin, identite } = useIdentite();
   const jour = JOURS.find((j) => j.jour === Number(param));
   const [now] = useState(() => new Date());
+  // Statistiques : on note chaque ouverture d'une case (inscrits seulement, pas l'admin).
+  const jeton = identite?.jeton ?? null;
+  const noter = !!jour && !codeAdmin && !!jeton && caseOuverte(jour, now, false);
+  useEffect(() => {
+    if (noter && jeton && jour)
+      void api.noterOuvertureCase(jeton, jour.jour).catch(() => undefined);
+  }, [noter, jeton, jour]);
   const [partie, setPartie] = useState(0);
   const [resultats, setResultats] = useState<(ResultatJeu | null)[]>(() =>
     jour ? jour.jeux.map(() => null) : [],

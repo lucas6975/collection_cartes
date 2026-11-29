@@ -27,7 +27,14 @@ import { Confetti, Etoiles, NOEL } from '../avent/ui';
 import { Modal, useToast } from '../components/ui/overlay';
 import { Avatar, Button, PageHeader, cx } from '../components/ui/primitives';
 import { baseConfiguree } from '../config';
-import { ApiError, api, type Participant, type ResultatAdmin, type Tirage } from '../data/api';
+import {
+  ApiError,
+  api,
+  type Participant,
+  type ResultatAdmin,
+  type StatsAvent as StatsAventT,
+  type Tirage,
+} from '../data/api';
 import { JOURS_OUVRES, useIdentite } from '../data/identite';
 import { endpointActuel, rappelsStore } from '../data/rappels';
 import { OngletLancement } from './AdminLancement';
@@ -673,6 +680,111 @@ function Verdict({ r }: { r: ResultatAdmin | undefined }) {
   );
 }
 
+/** Statistiques du calendrier : qui ouvre les cases, qui les termine, qui les réussit. */
+function StatsAvent({ code }: { code: string }) {
+  const [stats, setStats] = useState<StatsAventT | null>(null);
+  const [erreur, setErreur] = useState<string | null>(null);
+  useEffect(() => {
+    const charger = () =>
+      api
+        .adminStatsAvent(code)
+        .then((s) => {
+          setStats(s);
+          setErreur(null);
+        })
+        .catch((e) => setErreur(e instanceof ApiError ? e.message : 'Statistiques indisponibles'));
+    void charger();
+    const t = setInterval(() => void charger(), 30_000);
+    return () => clearInterval(t);
+  }, [code]);
+  if (erreur) return <p className="text-sm text-danger">{erreur}</p>;
+  if (!stats) return null;
+  const jours = stats.jours.filter((j) => JOURS_OUVRES.includes(j.jour));
+  const actifs = jours.filter((j) => j.ouvreurs > 0);
+  const moyOuvreurs = actifs.length
+    ? Math.round(actifs.reduce((a, j) => a + j.ouvreurs, 0) / actifs.length)
+    : 0;
+  const max = Math.max(1, ...jours.map((j) => j.ouvreurs));
+  const pct = (n: number) => (stats.inscrits ? Math.round((n / stats.inscrits) * 100) : 0);
+  return (
+    <section className="panel mb-4 p-4">
+      <p className="eyebrow mb-3">Ouverture des cases</p>
+      <div className="mb-4 grid grid-cols-3 gap-2 text-center">
+        {(
+          [
+            [
+              stats.ouvreurs_total,
+              'personnes ont ouvert au moins une case',
+              `${pct(stats.ouvreurs_total)} % des inscrits`,
+            ],
+            [
+              moyOuvreurs,
+              'ouvreurs en moyenne par case',
+              `sur ${actifs.length} case${actifs.length > 1 ? 's' : ''} ouverte${actifs.length > 1 ? 's' : ''}`,
+            ],
+            [stats.inscrits, 'inscrits dans l’appli', ' '],
+          ] as const
+        ).map(([n, l, sous]) => (
+          <div key={l} className="rounded-2xl bg-canvas p-2.5">
+            <p className="font-display text-2xl font-extrabold text-navy-950">{n}</p>
+            <p className="text-[11px] leading-tight text-muted">{l}</p>
+            <p className="mt-0.5 text-[10.5px] font-bold text-blue">{sous}</p>
+          </div>
+        ))}
+      </div>
+      <div className="mb-2 flex flex-wrap gap-3 text-[11px] text-muted">
+        <span className="flex items-center gap-1">
+          <span className="size-2.5 rounded-sm bg-[#93C5FD]" /> Ont ouvert
+        </span>
+        <span className="flex items-center gap-1">
+          <span className="size-2.5 rounded-sm bg-blue" /> Ont terminé
+        </span>
+        <span className="flex items-center gap-1">
+          <span className="size-2.5 rounded-sm bg-success" /> Ont réussi (≥ 1 ★)
+        </span>
+      </div>
+      <ul className="space-y-1.5">
+        {jours.map((j) => (
+          <li key={j.jour} className="flex items-center gap-2 text-xs">
+            <span className="w-6 shrink-0 text-right font-display font-extrabold text-navy-950">
+              {j.jour}
+            </span>
+            <div className="relative h-5 flex-1 overflow-hidden rounded-md bg-canvas">
+              <div
+                className="absolute inset-y-0 left-0 rounded-md bg-[#93C5FD]"
+                style={{ width: `${(j.ouvreurs / max) * 100}%` }}
+              />
+              <div
+                className="absolute inset-y-0 left-0 rounded-md bg-blue"
+                style={{ width: `${(j.termines / max) * 100}%` }}
+              />
+              <div
+                className="absolute inset-y-0 left-0 rounded-md bg-success"
+                style={{ width: `${(j.reussis / max) * 100}%` }}
+              />
+            </div>
+            <span className="w-[118px] shrink-0 text-[11px] text-muted">
+              {j.ouvreurs ? (
+                <>
+                  <b className="text-navy-950">{j.ouvreurs}</b> · {j.termines} fini
+                  {j.termines > 1 ? 's' : ''} · {j.reussis} ✓
+                  {j.etoiles_moy !== null && ` · ${j.etoiles_moy}★`}
+                </>
+              ) : (
+                '—'
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-[11px] text-muted">
+        Une personne compte une fois par case, même si elle l’ouvre plusieurs fois. Mis à jour
+        toutes les 30 secondes.
+      </p>
+    </section>
+  );
+}
+
 function OngletResultats({
   code,
   tirages,
@@ -709,6 +821,7 @@ function OngletResultats({
 
   return (
     <div className="space-y-3">
+      <StatsAvent code={code} />
       {erreur && (
         <p className="rounded-2xl bg-danger/10 px-4 py-3 text-sm font-medium text-danger">
           {erreur}
