@@ -43,6 +43,14 @@ export const PROBABILITES_GARANTIE_JEUDI_FOU: Record<Rarity, number> = {
 
 const ORDRE: Rarity[] = ['commune', 'peu-commune', 'rare', 'epique', 'legendaire'];
 
+/**
+ * Coup de pouce collection : à chaque pack, 1 chance sur 3 qu'une carte en double soit remplacée
+ * par une carte qui manque encore (y compris légendaire). La carte est choisie selon les mêmes
+ * proportions que les raretés : un débutant reçoit surtout des communes, un joueur à qui il ne
+ * manque que des légendaires reçoit une légendaire.
+ */
+export const CHANCE_COUP_DE_POUCE = 1 / 3;
+
 /** Générateur pseudo-aléatoire déterministe : le même pack pour la même graine. */
 export function rng(seed: number) {
   let s = seed >>> 0 || 1;
@@ -125,6 +133,26 @@ export function tirerPack(
         0,
       );
       tirage[i] = manquantes[Math.floor(rand() * manquantes.length)];
+    }
+  }
+  if (possedees && rand() < CHANCE_COUP_DE_POUCE) {
+    const manquantes = cards.filter(
+      (c) => !c.deblocage && !possedees.has(c.id) && !tirage.includes(c),
+    );
+    // Carte en double à remplacer : déjà possédée ou présente deux fois dans le pack (la plus courante).
+    const doublons = tirage
+      .map((c, k) => k)
+      .filter((k) => possedees.has(tirage[k].id) || tirage.indexOf(tirage[k]) !== k);
+    if (manquantes.length && doublons.length) {
+      const total = manquantes.reduce((t, c) => t + PROBABILITES[c.rarete], 0);
+      let x = rand() * total;
+      const choisie =
+        manquantes.find((c) => (x -= PROBABILITES[c.rarete]) < 0) ??
+        manquantes[manquantes.length - 1];
+      const i = doublons.reduce((m, k) =>
+        ORDRE.indexOf(tirage[k].rarete) < ORDRE.indexOf(tirage[m].rarete) ? k : m,
+      );
+      tirage[i] = choisie;
     }
   }
   return tirage.sort((a, b) => ORDRE.indexOf(a.rarete) - ORDRE.indexOf(b.rarete));

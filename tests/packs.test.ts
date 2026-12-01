@@ -176,3 +176,19 @@ describe('au moins une nouvelle carte par pack', () => {
       );
   });
 });
+
+describe('coup de pouce collection', () => {
+  it('aide un joueur à qui il ne manque que des légendaires', async () => {
+    const { tirerPack } = await import('../src/domain/packs');
+    const { CARDS } = await import('../src/content/cards');
+    const manquantes = CARDS.filter((c) => c.rarete === 'legendaire' && !c.deblocage).slice(0, 5);
+    const possedees = new Set(CARDS.filter((c) => !manquantes.includes(c)).map((c) => c.id));
+    let avecNouvelle = 0;
+    for (let s = 1; s <= 2000; s++)
+      if (tirerPack(CARDS, s * 7919, false, possedees).some((c) => !possedees.has(c.id)))
+        avecNouvelle++;
+    // Sans coup de pouce : ~11 % des packs ; avec : environ 1 sur 3 au moins.
+    expect(avecNouvelle / 2000).toBeGreaterThan(0.33);
+    expect(avecNouvelle / 2000).toBeLessThan(0.55);
+  });
+});
