@@ -9,6 +9,7 @@ import { caseDuJour, dateOuverture, joursAvantDebut } from '../avent/logic';
 import { aventStore, useAvent, type JourTermine } from '../avent/progress';
 import { useIdentite } from '../data/identite';
 import { TirageInscription } from '../avent/TirageInscription';
+import { AnnonceAccueil } from '../components/AnnonceGagnant';
 import { Etoiles, NOEL, Neige } from '../avent/ui';
 
 const FOND = `${import.meta.env.BASE_URL}avent/fond-noel.webp`;
@@ -226,6 +227,8 @@ export function Advent() {
           </p>
         </div>
       </section>
+
+      <AnnonceAccueil />
 
       {!admin && <TirageInscription />}
 

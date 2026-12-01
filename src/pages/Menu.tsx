@@ -5,7 +5,6 @@ import { Link } from 'react-router';
 import { RejoindreCoalition } from '../components/Coalition';
 import { BanniereJeudiFou } from '../components/JeudiFou';
 import { RoueAccueil } from '../components/roue/RoueAccueil';
-import { AnnonceAccueil } from '../components/AnnonceGagnant';
 import { ClassementAccueil } from '../components/classement/ClassementAccueil';
 import { PropositionRappels } from '../components/Rappels';
 import { ANNEE_AVENT, JOURS } from '../avent/jours';
@@ -119,8 +118,6 @@ export function Menu() {
       </motion.section>
 
       <BanniereJeudiFou />
-
-      <AnnonceAccueil />
 
       <RoueAccueil />
 

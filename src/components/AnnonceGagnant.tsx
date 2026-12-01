@@ -32,7 +32,7 @@ export function AnnonceDuJour({ jour }: { jour: number }) {
   );
 }
 
-/** Bandeau de l'accueil : le dernier gagnant annoncé (du jour, ou le plus récent dans les 3 jours). */
+/** Bandeau de la page du calendrier : le dernier gagnant annoncé (du jour, ou le plus récent dans les 3 jours). */
 export function AnnonceAccueil() {
   const { annonces } = useAnnoncesGagnants();
   const now = new Date();
