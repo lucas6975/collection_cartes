@@ -141,7 +141,7 @@ export function tirerPack(
     );
     // Carte en double à remplacer : déjà possédée ou présente deux fois dans le pack (la plus courante).
     const doublons = tirage
-      .map((c, k) => k)
+      .map((_, k) => k)
       .filter((k) => possedees.has(tirage[k].id) || tirage.indexOf(tirage[k]) !== k);
     if (manquantes.length && doublons.length) {
       const total = manquantes.reduce((t, c) => t + PROBABILITES[c.rarete], 0);
