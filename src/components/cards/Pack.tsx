@@ -10,14 +10,17 @@ export function PackArt({
   sousTitre = '5 cartes sécurité',
   className,
   opened,
+  classique,
 }: {
   titre?: string;
   sousTitre?: string;
   className?: string;
   /** Pack déjà ouvert : rendu atténué. */
   opened?: boolean;
+  /** Toujours le pack habituel (jamais le paquet de Noël), par exemple dans une illustration. */
+  classique?: boolean;
 }) {
-  const noel = useNoel();
+  const noel = useNoel() && !classique;
   if (noel)
     return (
       <PaquetCadeau titre={titre} sousTitre={sousTitre} opened={opened} className={className} />

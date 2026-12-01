@@ -196,7 +196,7 @@ export function Menu() {
             className="group relative flex h-full min-h-80 flex-col overflow-hidden rounded-3xl bg-[#15171C] p-5 text-white shadow-lift transition-transform hover:-translate-y-1"
           >
             {/* Ulysse ouvre le vrai pack du jeu, les vraies cartes en sortent. */}
-            <ScenePack ouvert={packOuvert} decalage="7%" />
+            <ScenePack decalage="7%" />
             <div
               className="absolute inset-0"
               style={{

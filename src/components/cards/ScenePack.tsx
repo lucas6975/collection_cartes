@@ -77,10 +77,8 @@ function Main({ src, x, y, l }: { src: string; x: number; y: number; l: number }
 }
 
 export function ScenePack({
-  ouvert,
   decalage = '0%',
 }: {
-  ouvert?: boolean;
   /** Décale la scène vers la droite (laisse plus de place au texte à gauche). */
   decalage?: string;
 }) {
@@ -135,7 +133,7 @@ export function ScenePack({
                 'polygon(0% 4%, 6% 1%, 12% 4.5%, 19% 0.5%, 26% 4%, 33% 1.5%, 40% 5%, 47% 1%, 54% 4%, 61% 0.5%, 68% 4.5%, 75% 1%, 82% 4%, 89% 0.5%, 95% 4%, 100% 2%, 100% 100%, 0% 100%)',
             }}
           >
-            <PackArt opened={ouvert} />
+            <PackArt classique />
           </span>
         </span>
       )}
