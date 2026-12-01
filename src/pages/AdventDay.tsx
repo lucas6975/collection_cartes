@@ -20,6 +20,7 @@ import { dateOuverture, etoilesJour } from '../avent/logic';
 import { aventStore, useAvent } from '../avent/progress';
 import { useIdentite } from '../data/identite';
 import { api } from '../data/api';
+import { AnnonceDuJour } from '../components/AnnonceGagnant';
 import type { Jeu, ResultatJeu } from '../avent/types';
 import { Confetti, Etoiles, NOEL, Neige } from '../avent/ui';
 
@@ -191,6 +192,7 @@ export function AdventDay() {
           <ArrowLeft size={16} /> Calendrier
         </Link>
         <EnTeteJour jour={jour.jour} titre={jour.titre} />
+        <AnnonceDuJour jour={jour.jour} />
         <SceneChoc
           jeu={premier}
           deja={deja}
@@ -252,6 +254,7 @@ export function AdventDay() {
       </div>
 
       <EnTeteJour jour={jour.jour} titre={jour.titre} lsr={jour.lsr} />
+      <AnnonceDuJour jour={jour.jour} />
 
       {jour.jeux.length > 1 && (
         <div className="flex gap-2">

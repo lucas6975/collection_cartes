@@ -34,6 +34,12 @@ export interface EcartVisite {
   cree_le: string;
 }
 
+export interface AnnonceGagnant {
+  jour: number;
+  nom: string;
+  publie_le: string;
+}
+
 export interface StatsAvent {
   inscrits: number;
   ouvreurs_total: number;
@@ -249,6 +255,9 @@ export const api = {
       p_details: details,
     }),
   /** Note qu'un inscrit a ouvert une case du calendrier (supabase/maj-avent-ouvertures.sql). */
+  annoncesGagnants: () => rpc<AnnonceGagnant[]>('annonces_gagnants_liste', {}),
+  adminAnnoncerGagnant: (code: string, jour: number, nom: string) =>
+    rpc<null>('admin_annoncer_gagnant', { p_code: code, p_jour: jour, p_nom: nom }),
   noterOuvertureCase: (jeton: string, jour: number) =>
     rpc<null>('noter_ouverture_case', { p_jeton: jeton, p_jour: jour }),
   adminStatsAvent: (code: string) => rpc<StatsAvent>('admin_stats_avent', { p_code: code }),

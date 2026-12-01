@@ -1,5 +1,6 @@
 import {
   LifeBuoy,
+  Megaphone,
   BellRing,
   CheckCircle2,
   ChevronDown,
@@ -36,6 +37,7 @@ import {
   type Tirage,
 } from '../data/api';
 import { JOURS_OUVRES, useIdentite } from '../data/identite';
+import { useAnnoncesGagnants } from '../data/annonces';
 import { endpointActuel, rappelsStore } from '../data/rappels';
 import { OngletLancement } from './AdminLancement';
 import { OngletPacks } from './AdminPacks';
@@ -421,6 +423,8 @@ function OngletTirage({
         )}
       </section>
 
+      <AnnoncePourTous code={code} jour={jour} tirage={existant ?? gagnant ?? null} />
+
       {eligibles.length > 0 && (
         <section className="panel p-5">
           <p className="mb-3 text-sm font-semibold text-navy-950">
@@ -458,6 +462,65 @@ function OngletTirage({
         </div>
       </Modal>
     </div>
+  );
+}
+
+/** Publier le gagnant du jour pour tout le monde (accueil + page de la case). */
+function AnnoncePourTous({
+  code,
+  jour,
+  tirage,
+}: {
+  code: string;
+  jour: number;
+  tirage: Tirage | null;
+}) {
+  const toast = useToast();
+  const { annonces, recharger } = useAnnoncesGagnants();
+  const publiee = annonces?.find((a) => a.jour === jour);
+  const proposition = tirage ? `${tirage.prenom} ${tirage.nom.charAt(0).toUpperCase()}.` : '';
+  const [nom, setNom] = useState('');
+  const valeur = nom || publiee?.nom || proposition;
+  const envoyer = async (texte: string) => {
+    try {
+      await api.adminAnnoncerGagnant(code, jour, texte);
+      await recharger();
+      setNom('');
+      toast(texte ? `Gagnant du ${jour} annoncé à tout le monde` : 'Annonce retirée', 'success');
+    } catch (e) {
+      toast(e instanceof ApiError ? e.message : 'Erreur', 'error');
+    }
+  };
+  return (
+    <section className="panel p-5">
+      <p className="text-sm font-semibold text-navy-950">Annonce à tout le monde</p>
+      <p className="mt-1 text-[13px] text-muted">
+        {publiee ? (
+          <>
+            ✅ Annoncé : <b className="text-navy-950">{publiee.nom}</b>, visible sur l’accueil et
+            dans la case du {jour}.
+          </>
+        ) : (
+          'Pas encore annoncé : personne ne voit le gagnant de ce jour.'
+        )}
+      </p>
+      <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+        <input
+          value={valeur}
+          onChange={(e) => setNom(e.target.value)}
+          placeholder="Prénom N."
+          className="h-11 min-w-0 flex-1 rounded-xl border border-line px-3 text-[15px]"
+        />
+        <Button onClick={() => void envoyer(valeur.trim())} disabled={valeur.trim().length < 2}>
+          <Megaphone size={16} /> {publiee ? 'Mettre à jour' : 'Annoncer à tout le monde'}
+        </Button>
+        {publiee && (
+          <Button variant="secondary" onClick={() => void envoyer('')}>
+            Retirer
+          </Button>
+        )}
+      </div>
+    </section>
   );
 }
 
