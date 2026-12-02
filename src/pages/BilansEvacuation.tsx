@@ -152,6 +152,10 @@ function BilanDetail({ id }: { id: string }) {
   const ev = suivi.evacuation;
   const b = bilanEvacuation(suivi);
   const avant = precedent?.evacuation ? bilanEvacuation(precedent) : null;
+  const recensement =
+    ev.recensement_debut && ev.recensement_fin
+      ? Math.round((Date.parse(ev.recensement_fin) - Date.parse(ev.recensement_debut)) / 1000)
+      : null;
 
   const exporter = async () => {
     const fichier = creerXlsx([
@@ -161,7 +165,8 @@ function BilanDetail({ id }: { id: string }) {
         lignes: [
           ['Bilan', ev.test ? 'Exercice' : 'Évacuation réelle'],
           ['Début', dateLongue(ev.debut)],
-          ['Durée', dureeLisible(b.duree)],
+          ['Durée totale (alarme → fin)', dureeLisible(b.duree)],
+          ['Durée du recensement', recensement === null ? '—' : dureeLisible(recensement)],
           ['Lancée par', ev.lance_par],
           ['Présents', b.total],
           ['1re arrivée', dureeLisible(b.premiere)],
@@ -230,16 +235,24 @@ function BilanDetail({ id }: { id: string }) {
           {ev.test ? '🧪 Exercice' : '🚨 Évacuation réelle'}
           {ev.lance_par ? ` · lancé par ${ev.lance_par}` : ''}
         </p>
-        <div className="mt-3 grid grid-cols-2 gap-3">
+        <div className="mt-3 grid grid-cols-3 gap-3">
           <div>
             <p className="text-xs font-bold text-white/75">Durée totale</p>
-            <p className="font-display text-[28px] leading-none font-extrabold whitespace-nowrap">
+            <p className="font-display text-[24px] leading-none font-extrabold whitespace-nowrap">
               {dureeLisible(b.duree)}
             </p>
           </div>
           <div>
+            <p className="text-xs font-bold text-white/75">Recensement</p>
+            <p className="font-display text-[24px] leading-none font-extrabold whitespace-nowrap">
+              {recensement === null ? '—' : dureeLisible(recensement)}
+            </p>
+          </div>
+          <div>
             <p className="text-xs font-bold text-white/75">Présents</p>
-            <p className="font-display text-[28px] leading-none font-extrabold whitespace-nowrap">{b.total}</p>
+            <p className="font-display text-[24px] leading-none font-extrabold whitespace-nowrap">
+              {b.total}
+            </p>
           </div>
         </div>
       </section>

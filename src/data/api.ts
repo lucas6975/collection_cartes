@@ -424,6 +424,18 @@ export const api = {
     rpc<string>('evacuation_code_lieu', { p_jeton: jeton, p_code: code }),
   evacuationDemarrer: (par: string, test: boolean, jeton: string | null, code: string | null) =>
     rpc<string>('evacuation_demarrer', { p_par: par, p_test: test, p_jeton: jeton, p_code: code }),
+  evacuationRecensement: (
+    id: string,
+    action: 'debut' | 'fin' | 'annuler',
+    jeton: string | null,
+    code: string | null,
+  ) =>
+    rpc<null>('evacuation_recensement', {
+      p_id: id,
+      p_action: action,
+      p_jeton: jeton,
+      p_code: code,
+    }),
   evacuationTerminer: (id: string, jeton: string | null, code: string | null) =>
     rpc<null>('evacuation_terminer', { p_id: id, p_jeton: jeton, p_code: code }),
   evacuationSuivi: (id: string | null, jeton: string | null, code: string | null) =>
@@ -668,6 +680,9 @@ export interface SuiviEvacuation {
     test?: boolean;
     /** Noms de la liste d'appel du poste de garde (scannée ou saisie). */
     liste_appel?: string[] | null;
+    /** Chronomètre du recensement : dernière personne sortie → recensement terminé. */
+    recensement_debut?: string | null;
+    recensement_fin?: string | null;
   } | null;
   /** Téléphones abonnés aux notifications (prévenus lors d'une vraie évacuation). */
   abonnes?: number;

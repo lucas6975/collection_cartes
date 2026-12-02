@@ -2,6 +2,9 @@
 // scanner le QR, suivre le total en direct, pointer avec la liste d'appel imprimée, terminer.
 import {
   CheckCircle2,
+  ClipboardList,
+  Play,
+  Square,
   FileSpreadsheet,
   Plus,
   Search,
@@ -53,11 +56,76 @@ function Chrono({ debut, fin }: { debut: string; fin: string | null }) {
     <div className="mt-3 flex items-center justify-between rounded-2xl bg-black/25 px-4 py-2.5">
       <span className="flex items-center gap-2 text-sm font-bold">
         <Timer size={18} className={fin ? '' : 'animate-pulse'} />
-        {fin ? 'Durée de l’évacuation' : 'Chronomètre'}
+        {fin ? 'Durée totale' : 'Depuis l’alarme'}
       </span>
       <span className="font-display text-[34px] leading-none font-extrabold tabular-nums">
         {duree(debut, fin)}
       </span>
+    </div>
+  );
+}
+
+/**
+ * Chronomètre du recensement : déclenché quand la dernière personne est sortie, arrêté quand le
+ * recensement est terminé. Partagé entre les téléphones de Lucas et Vincent.
+ */
+function ChronoRecensement({
+  ev,
+  enCours,
+  onAction,
+}: {
+  ev: NonNullable<SuiviEvacuation['evacuation']>;
+  enCours: boolean;
+  onAction: (a: 'debut' | 'fin' | 'annuler') => void;
+}) {
+  const debut = ev.recensement_debut ?? null;
+  const fin = ev.recensement_fin ?? null;
+  const [, setTic] = useState(0);
+  useEffect(() => {
+    if (!debut || fin) return;
+    const t = setInterval(() => setTic((n) => n + 1), 1000);
+    return () => clearInterval(t);
+  }, [debut, fin]);
+  return (
+    <div className="mt-2 rounded-2xl bg-white/15 px-4 py-2.5">
+      <div className="flex items-center justify-between">
+        <span className="flex items-center gap-2 text-sm font-bold">
+          <ClipboardList size={18} className={debut && !fin ? 'animate-pulse' : ''} />
+          {fin ? 'Durée du recensement' : 'Recensement'}
+        </span>
+        <span className="font-display text-[34px] leading-none font-extrabold tabular-nums">
+          {debut ? duree(debut, fin) : '--:--'}
+        </span>
+      </div>
+      {enCours && !debut && (
+        <button
+          type="button"
+          onClick={() => onAction('debut')}
+          className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-white text-[15px] font-extrabold text-[#B91C1C]"
+        >
+          <Play size={18} fill="currentColor" /> Dernier sorti : lancer le chrono
+        </button>
+      )}
+      {enCours && debut && !fin && (
+        <button
+          type="button"
+          onClick={() => onAction('fin')}
+          className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#0F172A] text-[15px] font-extrabold text-white"
+        >
+          <Square size={16} fill="currentColor" /> Recensement terminé : arrêter
+        </button>
+      )}
+      {enCours && debut && (
+        <button
+          type="button"
+          onClick={() => {
+            if (confirm('Remettre le chronomètre du recensement à zéro ?')) onAction('annuler');
+          }}
+          className="mt-1.5 w-full text-center text-xs font-bold text-white/75 underline"
+        >
+          Remettre à zéro
+        </button>
+      )}
     </div>
   );
 }
@@ -323,7 +391,11 @@ function Suivi({
         lignes: [
           ['Évacuation', dateHeure(ev.debut)],
           ['Fin', ev.fin ? dateHeure(ev.fin) : 'En cours'],
-          ['Durée (chronomètre)', duree(ev.debut, ev.fin)],
+          ['Durée totale (alarme → fin)', duree(ev.debut, ev.fin)],
+          [
+            'Durée du recensement',
+            ev.recensement_debut ? duree(ev.recensement_debut, ev.recensement_fin ?? null) : '—',
+          ],
           ['Présents enregistrés', presents.length],
           ...parStatut.map(([s, n]) => [`dont ${s}`, n] as [string, number]),
           ['Personnes sur la liste d’appel', ev.liste_appel?.length ?? null],
@@ -363,6 +435,16 @@ function Suivi({
           {ev.lance_par ? ` · lancée par ${ev.lance_par}` : ''}
         </p>
         <Chrono debut={ev.debut} fin={ev.fin} />
+        <ChronoRecensement
+          ev={ev}
+          enCours={enCours}
+          onAction={(a) =>
+            void api
+              .evacuationRecensement(ev.id, a, jeton, code)
+              .then(onRecharger)
+              .catch(() => alert('Action impossible, vérifie la connexion.'))
+          }
+        />
         <div className="mt-3 flex items-end gap-3">
           <p className="font-display text-[64px] leading-none font-extrabold">{presents.length}</p>
           <p className="pb-2 text-lg font-bold">
