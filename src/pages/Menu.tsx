@@ -13,6 +13,7 @@ import { caseDuJour, joursAvantDebut } from '../avent/logic';
 import { useAvent } from '../avent/progress';
 import { NOEL, Neige } from '../avent/ui';
 import { useIdentite } from '../data/identite';
+import { useDecalageHorloge } from '../data/heure';
 import { useGame } from '../data/store';
 import { packDuJourOuvert } from '../domain/packs';
 import { ScenePack } from '../components/cards/ScenePack';
@@ -44,7 +45,9 @@ export function Menu() {
   const { progress, cards } = useGame();
   const { identite } = useIdentite();
   const avent = useAvent();
-  const [now] = useState(() => new Date());
+  const decalage = useDecalageHorloge();
+  const [base] = useState(() => Date.now());
+  const now = new Date(base + decalage);
   const packOuvert = packDuJourOuvert(progress, now);
   const duJour = caseDuJour(ANNEE_AVENT, now);
   const avantDebut = joursAvantDebut(ANNEE_AVENT, now);

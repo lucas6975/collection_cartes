@@ -255,6 +255,7 @@ export const api = {
       p_details: details,
     }),
   /** Note qu'un inscrit a ouvert une case du calendrier (supabase/maj-avent-ouvertures.sql). */
+  heureServeur: () => rpc<string>('heure_serveur', {}),
   annoncesGagnants: () => rpc<AnnonceGagnant[]>('annonces_gagnants_liste', {}),
   adminAnnoncerGagnant: (code: string, jour: number, nom: string) =>
     rpc<null>('admin_annoncer_gagnant', { p_code: code, p_jour: jour, p_nom: nom }),

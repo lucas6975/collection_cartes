@@ -1,0 +1,4 @@
+-- Team Ulysse : les cases du calendrier s'ouvrent selon l'heure du SERVEUR (heure de Paris),
+-- plus selon l'horloge du téléphone (qu'on pouvait avancer pour ouvrir les cases suivantes).
+-- Appliqué via la migration « avent_cases_heure_serveur » : avent_case_ouverte(), heure_serveur(),
+-- et refus dans envoyer_resultat / noter_ouverture_case des cases pas encore ouvertes.

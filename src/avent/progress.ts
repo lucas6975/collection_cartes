@@ -96,8 +96,10 @@ export const aventStore = {
           await api.envoyerResultat(jeton, Number(j), r.etoiles, r.resultats);
           etat = { ...etat, [j]: { ...etat[Number(j)], envoye: true } };
           save(KEY, etat);
-        } catch {
-          // Hors ligne ou base pas à jour : on réessaiera à la prochaine ouverture.
+        } catch (e) {
+          // Case ouverte trop tôt (horloge du téléphone avancée) : refusée par le serveur, on
+          // passe à la suivante. Hors ligne : on réessaiera à la prochaine ouverture.
+          if (e instanceof Error && e.message.includes('pas encore ouverte')) continue;
           break;
         }
       }

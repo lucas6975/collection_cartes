@@ -8,6 +8,7 @@ import { ANNEE_AVENT, JOURS, caseOuverte } from '../avent/jours';
 import { caseDuJour, dateOuverture, joursAvantDebut } from '../avent/logic';
 import { aventStore, useAvent, type JourTermine } from '../avent/progress';
 import { useIdentite } from '../data/identite';
+import { useDecalageHorloge } from '../data/heure';
 import { TirageInscription } from '../avent/TirageInscription';
 import { AnnonceAccueil } from '../components/AnnonceGagnant';
 import { Etoiles, NOEL, Neige } from '../avent/ui';
@@ -131,7 +132,9 @@ function Porte({
 
 /** Temps restant avant une date, rafraîchi chaque seconde. */
 function useDecompte(cible: Date) {
-  const [now, setNow] = useState(() => new Date());
+  const decalage = useDecalageHorloge();
+  const [local, setNow] = useState(() => new Date());
+  const now = new Date(local.getTime() + decalage);
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(t);
