@@ -2,3 +2,6 @@
 -- plus selon l'horloge du téléphone (qu'on pouvait avancer pour ouvrir les cases suivantes).
 -- Appliqué via la migration « avent_cases_heure_serveur » : avent_case_ouverte(), heure_serveur(),
 -- et refus dans envoyer_resultat / noter_ouverture_case des cases pas encore ouvertes.
+-- Mise à jour (migration « avent_cases_fuseau_local ») : minuit heure LOCALE de la personne.
+-- L'appli envoie le fuseau du téléphone (p_fuseau) ; l'heure reste celle du serveur, donc changer
+-- la date du téléphone ne sert à rien. Fuseau inconnu : heure de Paris.

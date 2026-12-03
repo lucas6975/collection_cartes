@@ -63,6 +63,16 @@ export class ApiError extends Error {
   }
 }
 
+/** Fuseau horaire du téléphone (« Europe/Paris », « America/Montreal »…) : une case s'ouvre à
+ *  minuit heure locale, partout dans le monde. */
+function fuseauHoraire(): string | null {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone ?? null;
+  } catch {
+    return null;
+  }
+}
+
 async function rpc<T>(fonction: string, args: Record<string, unknown>): Promise<T> {
   if (!baseConfiguree()) throw new ApiError('La base de données n’est pas encore connectée.', true);
   let res: Response;
@@ -253,6 +263,7 @@ export const api = {
       p_jour: jour,
       p_etoiles: etoiles,
       p_details: details,
+      p_fuseau: fuseauHoraire(),
     }),
   /** Note qu'un inscrit a ouvert une case du calendrier (supabase/maj-avent-ouvertures.sql). */
   heureServeur: () => rpc<string>('heure_serveur', {}),
@@ -260,7 +271,7 @@ export const api = {
   adminAnnoncerGagnant: (code: string, jour: number, nom: string) =>
     rpc<null>('admin_annoncer_gagnant', { p_code: code, p_jour: jour, p_nom: nom }),
   noterOuvertureCase: (jeton: string, jour: number) =>
-    rpc<null>('noter_ouverture_case', { p_jeton: jeton, p_jour: jour }),
+    rpc<null>('noter_ouverture_case', { p_jeton: jeton, p_jour: jour, p_fuseau: fuseauHoraire() }),
   adminStatsAvent: (code: string) => rpc<StatsAvent>('admin_stats_avent', { p_code: code }),
   adminResultats: (code: string) => rpc<ResultatAdmin[]>('admin_resultats', { p_code: code }),
 
