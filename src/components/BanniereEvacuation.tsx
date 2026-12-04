@@ -2,7 +2,7 @@
 // « Je suis au point de rassemblement » (prénom et nom déjà connus). Si on la ferme, un bandeau
 // rouge reste en haut. Rien ne s'affiche une fois déclaré présent, ni à la fin de l'évacuation.
 // Évacuation test : seuls Lucas, Vincent et l'administrateur la voient.
-import { Camera, CheckCircle2, ChevronRight, ShieldAlert } from 'lucide-react';
+import { Camera, CheckCircle2, ChevronRight, ShieldAlert, Volume2, VolumeX } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
@@ -18,6 +18,7 @@ import {
   useEvacuation,
 } from '../data/evacuation';
 import { useIdentite } from '../data/identite';
+import { arreterSirene, lancerSirene } from '../data/sirene';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -37,12 +38,21 @@ export function BanniereEvacuation() {
   const [ok, setOk] = useState<{ heure: string } | null>(null);
   const [erreur, setErreur] = useState(false);
   const [, setTic] = useState(0);
+  // Sirène : coupée par la personne (pour cette évacuation) ou jouée.
+  const [sonCoupe, setSonCoupe] = useState<string | null>(null);
   // Sur l'écran de gestion de l'évacuation (Lucas, Vincent), l'alerte ne cache rien.
   const surGestion = useLocation().pathname === '/securite/evacuation';
 
   const visible = Boolean(etat?.active && etat.id && (!etat.test || acces) && !surGestion);
   const deja = visible ? dejaPresent(etat!.id) : null;
   const plein = visible && !deja && fermee !== etat!.id;
+
+  const sonne = plein && sonCoupe !== etat?.id;
+  useEffect(() => {
+    if (!sonne) return;
+    lancerSirene();
+    return () => arreterSirene();
+  }, [sonne]);
 
   useEffect(() => {
     if (!plein) return;
@@ -143,6 +153,15 @@ export function BanniereEvacuation() {
               </>
             ) : (
               <>
+                <button
+                  type="button"
+                  onClick={() => (sonne ? setSonCoupe(etat!.id!) : setSonCoupe(null))}
+                  className="absolute top-[max(1rem,env(safe-area-inset-top))] right-4 flex h-10 items-center gap-1.5 rounded-full bg-black/25 px-3 text-xs font-extrabold"
+                  aria-label={sonne ? 'Couper la sirène' : 'Remettre la sirène'}
+                >
+                  {sonne ? <VolumeX size={16} /> : <Volume2 size={16} />}
+                  {sonne ? 'Couper le son' : 'Son'}
+                </button>
                 {etat!.test && (
                   <span className="mb-3 rounded-full bg-white/20 px-3 py-1 text-xs font-extrabold tracking-wider">
                     🧪 ÉVACUATION TEST · LUCAS &amp; VINCENT
