@@ -23,7 +23,6 @@ import { STATUTS, heureFr, lienRassemblement } from '../data/evacuation';
 import { creerXlsx, proposerFichier } from '../data/excel';
 import { useIdentite } from '../data/identite';
 import { ListeAppel } from '../components/evacuation/ListeAppel';
-import { apercuEvacuation } from '../components/BanniereEvacuation';
 import { comparer } from '../domain/appel';
 
 export const COULEUR_EVACUATION = {
@@ -239,16 +238,6 @@ export function OngletEvacuation({ code, jeton }: { code: string | null; jeton: 
   if (!suivi.evacuation)
     return (
       <div className="space-y-4">
-        {/* TEMPORAIRE (à supprimer après l'exercice) : test de la sirène, administrateur seulement. */}
-        {code && (
-          <button
-            type="button"
-            onClick={() => apercuEvacuation.lancer()}
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#DC2626] bg-white text-sm font-extrabold text-[#B91C1C]"
-          >
-            🔊 Tester l’alerte et la sirène (mon téléphone seulement)
-          </button>
-        )}
         <section
           className="relative overflow-hidden rounded-3xl p-5 text-white shadow-lift"
           style={{ background: COULEUR_EVACUATION.fond }}

@@ -4,7 +4,7 @@
 // Évacuation test : seuls Lucas, Vincent et l'administrateur la voient.
 import { Camera, CheckCircle2, ChevronRight, ShieldAlert, Volume2, VolumeX } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
 import { useAccesSecurite } from '../data/accesSecurite';
 import { ScannerQR } from './ScannerQR';
@@ -27,35 +27,8 @@ function depuis(debut: string) {
   return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 }
 
-// ── Aperçu (bouton de test de l'administrateur) : l'écran d'alerte et la sirène sur CE téléphone
-// seulement, sans lancer d'évacuation ni prévenir personne. À supprimer après l'exercice.
-let apercu: string | null = null;
-const abonnesApercu = new Set<() => void>();
-export const apercuEvacuation = {
-  lancer() {
-    apercu = new Date().toISOString();
-    abonnesApercu.forEach((f) => f());
-  },
-  arreter() {
-    apercu = null;
-    abonnesApercu.forEach((f) => f());
-  },
-};
-const useApercu = () =>
-  useSyncExternalStore(
-    (f) => {
-      abonnesApercu.add(f);
-      return () => abonnesApercu.delete(f);
-    },
-    () => apercu,
-  );
-
 export function BanniereEvacuation() {
-  const vraiEtat = useEvacuation(20_000);
-  const debutApercu = useApercu();
-  const etat = debutApercu
-    ? { active: true, id: `apercu-${debutApercu}`, test: false, debut: debutApercu }
-    : vraiEtat;
+  const etat = useEvacuation(20_000);
   const acces = useAccesSecurite();
   const { identite, codeAdmin } = useIdentite();
   const [scanner, setScanner] = useState(false);
@@ -70,9 +43,7 @@ export function BanniereEvacuation() {
   // Sur l'écran de gestion de l'évacuation (Lucas, Vincent), l'alerte ne cache rien.
   const surGestion = useLocation().pathname === '/securite/evacuation';
 
-  const visible = Boolean(
-    etat?.active && etat.id && (!etat.test || acces) && (!surGestion || debutApercu),
-  );
+  const visible = Boolean(etat?.active && etat.id && (!etat.test || acces) && !surGestion);
   const deja = visible ? dejaPresent(etat!.id) : null;
   const plein = visible && !deja && fermee !== etat!.id;
 
@@ -98,11 +69,6 @@ export function BanniereEvacuation() {
     // La personne passe à l'étape suivante (scan du QR ou saisie de son nom) : la sirène se coupe.
     if (etat?.id) setSonCoupe(etat.id);
     arreterSirene();
-    if (debutApercu) {
-      // Aperçu : rien n'est envoyé, on montre juste l'écran « présent ».
-      setOk({ heure: new Date().toISOString() });
-      return;
-    }
     if (!identite) {
       location.hash = '#/rassemblement';
       return;
@@ -182,10 +148,7 @@ export function BanniereEvacuation() {
                 </p>
                 <button
                   type="button"
-                  onClick={() => {
-                    setOk(null);
-                    apercuEvacuation.arreter();
-                  }}
+                  onClick={() => setOk(null)}
                   className="mt-6 h-12 w-full max-w-sm rounded-2xl bg-white font-extrabold text-[#15803D]"
                 >
                   OK
@@ -263,10 +226,7 @@ export function BanniereEvacuation() {
                 </p>
                 <button
                   type="button"
-                  onClick={() => {
-                    setFermee(etat!.id);
-                    apercuEvacuation.arreter();
-                  }}
+                  onClick={() => setFermee(etat!.id)}
                   className="mt-5 text-sm font-semibold text-white/80 underline"
                 >
                   Fermer (je me déclarerai plus tard)
