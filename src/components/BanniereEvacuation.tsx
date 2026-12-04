@@ -47,7 +47,7 @@ export function BanniereEvacuation() {
   const deja = visible ? dejaPresent(etat!.id) : null;
   const plein = visible && !deja && fermee !== etat!.id;
 
-  const sonne = plein && sonCoupe !== etat?.id;
+  const sonne = plein && sonCoupe !== etat?.id && !scanner;
   useEffect(() => {
     if (!sonne) return;
     lancerSirene();
@@ -66,6 +66,9 @@ export function BanniereEvacuation() {
   // Lucas, Vincent et l'administrateur : un toucher. Les autres doivent scanner le QR du point
   // de rassemblement (preuve d'être sur place : pas de déclaration depuis le télétravail).
   const present = async (lieu: string | null = null) => {
+    // La personne passe à l'étape suivante (scan du QR ou saisie de son nom) : la sirène se coupe.
+    if (etat?.id) setSonCoupe(etat.id);
+    arreterSirene();
     if (!identite) {
       location.hash = '#/rassemblement';
       return;
