@@ -6,6 +6,14 @@ import { useRef, useState } from 'react';
 import type { PresentEvacuation } from '../../data/api';
 import { lireListeAppel } from '../../data/ocr';
 import { extraireNoms, type Comparaison } from '../../domain/appel';
+import {
+  colonnesNomPrenom,
+  dictionnaire,
+  lireNoms,
+  type Colonnes,
+  type NomLu,
+  type Personne,
+} from '../../domain/lectureListe';
 
 const ROUGE = '#DC2626';
 const VERT = '#16A34A';
@@ -14,31 +22,43 @@ export function ListeAppel({
   liste,
   comparaison,
   onEnregistrer,
+  chargerConnus,
 }: {
   liste: string[] | null;
   comparaison: Comparaison<PresentEvacuation> | null;
   onEnregistrer: (noms: string[] | null) => Promise<void>;
+  /** Personnes déjà connues (inscrits, présents passés, SST) pour corriger la lecture. */
+  chargerConnus?: () => Promise<Personne[]>;
 }) {
   const [mode, setMode] = useState<'vue' | 'lecture' | 'revision'>('vue');
   const [texte, setTexte] = useState('');
   const [progres, setProgres] = useState(0);
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
+  const [lus, setLus] = useState<NomLu[]>([]);
   const photo = useRef<HTMLInputElement>(null);
+  // Colonnes Nom / Prénom repérées sur la 1re page : resservent pour les pages suivantes (sans en-tête).
+  const colonnes = useRef<Colonnes | null>(null);
 
   const scanner = async (fichiers: FileList | null) => {
     if (!fichiers?.length) return;
     setErreur(null);
     setMode('lecture');
-    const lus: string[] = [];
+    const nouveaux: NomLu[] = [];
     try {
+      const connus = chargerConnus
+        ? chargerConnus().catch(() => [] as Personne[])
+        : Promise.resolve([]);
       for (let i = 0; i < fichiers.length; i++) {
-        lus.push(
-          ...(await lireListeAppel(fichiers[i], (p) => setProgres((i + p) / fichiers.length))),
+        const lignes = await lireListeAppel(fichiers[i], (p) =>
+          setProgres((i + p) / fichiers.length),
         );
+        colonnes.current = colonnesNomPrenom(lignes) ?? colonnes.current;
+        nouveaux.push(...lireNoms(lignes, dictionnaire(await connus), colonnes.current));
       }
       // On ajoute aux noms déjà en cours de vérification (plusieurs pages).
-      setTexte((t) => [t.trim(), ...lus].filter(Boolean).join('\n'));
+      setLus((l) => [...l, ...nouveaux]);
+      setTexte((t) => [t.trim(), ...nouveaux.map((n) => n.nom)].filter(Boolean).join('\n'));
       setMode('revision');
     } catch {
       setErreur(
@@ -61,6 +81,7 @@ export function ListeAppel({
     }
   };
   const modifier = () => {
+    setLus([]);
     setTexte((liste ?? []).join('\n'));
     setMode('revision');
   };
@@ -111,6 +132,7 @@ export function ListeAppel({
             </b>{' '}
             · vérifie et corrige si besoin (une personne par ligne : NOM Prénom).
           </p>
+          {lus.length > 0 && <RapportLecture lus={lus} />}
           <textarea
             value={texte}
             onChange={(e) => setTexte(e.target.value)}
@@ -158,6 +180,10 @@ export function ListeAppel({
           >
             <Camera size={20} /> Scanner la liste d’appel
           </button>
+          <p className="text-center text-xs text-muted">
+            📸 Pour une lecture parfaite : feuille à plat, bien éclairée, sans ombre, cadrée en
+            entier et nette. Une photo par page.
+          </p>
           <button
             type="button"
             onClick={modifier}
@@ -174,12 +200,78 @@ export function ListeAppel({
           total={liste.length}
           onRescanner={() => {
             setTexte('');
+            setLus([]);
+            colonnes.current = null;
             photo.current?.click();
           }}
           onModifier={modifier}
         />
       ) : null}
     </section>
+  );
+}
+
+/**
+ * Ce que la caméra a lu, ligne par ligne : reconnu (personne connue), corrigé (une lettre mal lue
+ * a été rectifiée), lu, ou à vérifier (lecture floue).
+ */
+function RapportLecture({ lus }: { lus: NomLu[] }) {
+  const compte = (s: NomLu['statut']) => lus.filter((l) => l.statut === s).length;
+  const style: Record<NomLu['statut'], { fond: string; texte: string; label: string }> = {
+    reconnu: { fond: '#DCFCE7', texte: '#166534', label: '✓ reconnu' },
+    corrige: { fond: '#DBEAFE', texte: '#1E40AF', label: '✎ corrigé' },
+    lu: { fond: '#F1F5F9', texte: '#334155', label: 'lu' },
+    douteux: { fond: '#FFEDD5', texte: '#9A3412', label: '? à vérifier' },
+  };
+  const memeTexte = (a: string, b: string) =>
+    a
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toUpperCase() ===
+    b
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toUpperCase();
+  return (
+    <div className="space-y-2 rounded-2xl border border-line p-3">
+      <div className="flex flex-wrap gap-1.5 text-xs font-bold">
+        {(['reconnu', 'corrige', 'lu', 'douteux'] as const)
+          .filter((s) => compte(s))
+          .map((s) => (
+            <span
+              key={s}
+              className="rounded-full px-2.5 py-1"
+              style={{ background: style[s].fond, color: style[s].texte }}
+            >
+              {compte(s)} {style[s].label}
+            </span>
+          ))}
+      </div>
+      <ul className="max-h-64 space-y-1 overflow-y-auto">
+        {lus.map((l, i) => (
+          <li
+            key={i}
+            className="flex items-start gap-2 rounded-xl px-2.5 py-1.5 text-sm"
+            style={{ background: style[l.statut].fond, color: style[l.statut].texte }}
+          >
+            <span className="mt-0.5 w-[74px] shrink-0 text-[10.5px] font-extrabold uppercase">
+              {style[l.statut].label}
+            </span>
+            <span className="min-w-0 flex-1">
+              <b>{l.nom}</b>
+              {!memeTexte(l.lu, l.nom) && (
+                <span className="block text-[11px] opacity-75">lu : {l.lu}</span>
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {compte('douteux') > 0 && (
+        <p className="text-xs font-semibold text-[#9A3412]">
+          Vérifie les lignes en orange sur la feuille et corrige-les dans la liste ci-dessous.
+        </p>
+      )}
+    </div>
   );
 }
 

@@ -436,6 +436,12 @@ export const api = {
     rpc<string>('evacuation_code_lieu', { p_jeton: jeton, p_code: code }),
   evacuationDemarrer: (par: string, test: boolean, jeton: string | null, code: string | null) =>
     rpc<string>('evacuation_demarrer', { p_par: par, p_test: test, p_jeton: jeton, p_code: code }),
+  /** Personnes déjà connues, pour corriger les noms lus sur la liste d'appel. */
+  evacuationNomsConnus: (jeton: string | null, code: string | null) =>
+    rpc<{ prenom: string; nom: string }[]>('evacuation_noms_connus', {
+      p_jeton: jeton,
+      p_code: code,
+    }),
   evacuationRecensement: (
     id: string,
     action: 'debut' | 'fin' | 'annuler',

@@ -13,7 +13,7 @@ N° | NOM | PRÉNOM | SOCIÉTÉ | ENTRÉE
 3 LEFÈVRE Victor ACME 08:15
 Total : 3
 LL LORS CARS PERE RT TTE NN EI`;
-    expect(extraireNoms(texte)).toEqual(['DUPONT JEAN', 'MARTIN JULIE', 'LEFEVRE VICTOR ACME']);
+    expect(extraireNoms(texte)).toEqual(['DUPONT Jean', 'MARTIN Julie', 'LEFÈVRE Victor ACME']);
   });
 
   it('reconnaît la même personne malgré l’ordre, les accents et l’OCR', () => {

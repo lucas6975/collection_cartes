@@ -2,7 +2,7 @@
 // Les noms lus par la caméra (OCR) sont imparfaits : la comparaison tolère les accents, l'ordre
 // prénom / NOM, les majuscules et quelques lettres mal lues.
 
-const sansAccent = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
+export const sansAccent = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
 
 /** Mots d'en-tête ou de colonnes à ignorer quand on lit la liste. */
 const IGNORES = new Set(
@@ -100,22 +100,27 @@ export function extraireNoms(texte: string): string[] {
   const vus = new Set<string>();
   const noms: string[] = [];
   for (const ligne of texte.split(/\r?\n/)) {
-    const m = mots(ligne).slice(0, 8);
+    // Mots d'origine (accents et majuscules gardés) dont il reste des lettres utiles.
+    const gardes = ligne
+      .split(/[\s|;,:/()[\]{}!?"*_=+<>]+/)
+      .map((t) => t.replace(/^[.'-]+|[.'-]+$/g, ''))
+      .filter((t) => t && mots(t).length > 0)
+      .slice(0, 8);
+    const m = gardes.flatMap((t) => mots(t));
     // Au moins deux mots, dont un d'au moins 4 lettres : sinon c'est du bruit de lecture.
     if (m.length < 2 || !m.some((x) => x.length >= 4)) continue;
     // Trop de fragments de 2 lettres (« LL RT NN EI ») : bord de feuille ou tache, pas un nom.
     if (m.filter((x) => x.length <= 2).length * 2 >= m.length) continue;
-    const nom = m.join(' ');
     const cle = [...m].sort().join(' ');
     if (vus.has(cle)) continue;
     vus.add(cle);
-    noms.push(nom);
+    noms.push(gardes.join(' '));
   }
   return noms;
 }
 
 /** Distance d'édition (lettres à changer pour passer d'un mot à l'autre). */
-function distance(a: string, b: string): number {
+export function distance(a: string, b: string): number {
   const d = Array.from({ length: b.length + 1 }, (_, i) => i);
   for (let i = 1; i <= a.length; i++) {
     let prec = d[0];
@@ -130,14 +135,14 @@ function distance(a: string, b: string): number {
 }
 
 /** Très proches : 1 lettre d'écart, 2 si les deux mots font 7 lettres ou plus. */
-const proches = (a: string, b: string) =>
+export const proches = (a: string, b: string) =>
   a === b || distance(a, b) <= (Math.min(a.length, b.length) >= 7 ? 2 : 1);
 
 /**
  * Assez proches pour un mot mal lu par la caméra : même première lettre, longueur à une lettre
  * près, et au plus ~45 % de lettres différentes (« JUTE » = JULIE, « CARNALLE » = CAMILLE).
  */
-const ressemblants = (a: string, b: string) =>
+export const ressemblants = (a: string, b: string) =>
   proches(a, b) ||
   (a[0] === b[0] &&
     Math.abs(a.length - b.length) <= 1 &&

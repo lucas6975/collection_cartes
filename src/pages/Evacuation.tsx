@@ -485,6 +485,7 @@ function Suivi({
           await api.evacuationListeAppel(ev.id, noms, jeton, code);
           onRecharger();
         }}
+        chargerConnus={() => api.evacuationNomsConnus(jeton, code)}
       />
 
       {/* Liste des présents */}
