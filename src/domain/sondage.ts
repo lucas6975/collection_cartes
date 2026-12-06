@@ -15,9 +15,10 @@ export const FIN_VOTE = Date.UTC(2026, 11, 7, 23, 0);
 /** Les résultats restent affichés sur l'accueil jusqu'à la fin du mardi. */
 export const FIN_AFFICHAGE = Date.UTC(2026, 11, 8, 23, 0);
 
-export const voteOuvert = (now: Date) => now.getTime() >= DEBUT_VOTE && now.getTime() < FIN_VOTE;
+export const voteOuvert = (now: Date) =>
+  SONDAGE_ACTIF && now.getTime() >= DEBUT_VOTE && now.getTime() < FIN_VOTE;
 export const sondageVisible = (now: Date) =>
-  now.getTime() >= DEBUT_VOTE && now.getTime() < FIN_AFFICHAGE;
+  SONDAGE_ACTIF && now.getTime() >= DEBUT_VOTE && now.getTime() < FIN_AFFICHAGE;
 
 /** Pourcentages arrondis qui font toujours 100 au total. */
 export function pourcentages(a: number, b: number): [number, number] {
