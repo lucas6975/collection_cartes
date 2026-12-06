@@ -127,5 +127,13 @@ Le code existe (`src/components/SondageSaison2.tsx`, `supabase/maj-sondage-saiso
 écran plein à l'ouverture, 2 réponses (« 🚀 Saison 2, on fonce ! » avec la pastille
 « Arrivé(e) plus tard ? Tout le monde repart de zéro, à égalité ! », et « 🧩 Pas si vite, je
 finis mon album d'abord ! » avec la progression), résultats en direct, pack bonus pour avoir
-voté, carte sur l'accueil. Les dates sont dans `src/domain/sondage.ts` et dans la fonction
-serveur `sondage_voter` : il suffit de les changer pour le relancer.
+voté, carte sur l'accueil.
+
+**Désactivé le 6 décembre 2026** (il ne s'est jamais ouvert). À relancer une semaine avant le
+vrai lancement de la Saison 2 :
+1. `src/domain/sondage.ts` : `SONDAGE_ACTIF = true` et nouvelles dates (DEBUT_VOTE, FIN_VOTE,
+   FIN_AFFICHAGE) ;
+2. fonction serveur `sondage_voter` : remettre la fenêtre de vote aux nouvelles dates
+   (aujourd'hui elle refuse tous les votes) ;
+3. texte de la réponse « Saison 2 » : mettre la vraie date de lancement ;
+4. vérifier que la table `sondage_votes` est vide (aucun vote n'a eu lieu).

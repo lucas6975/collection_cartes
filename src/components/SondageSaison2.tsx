@@ -10,7 +10,14 @@ import { ApiError, api, type ResultatsSondage } from '../data/api';
 import { maintenant, useDecalageHorloge } from '../data/heure';
 import { useIdentite } from '../data/identite';
 import { game, useGame, type PackResultat } from '../data/store';
-import { SONDAGE, pourcentages, sondageVisible, voteOuvert } from '../domain/sondage';
+import {
+  FIN_VOTE,
+  SONDAGE,
+  SONDAGE_ACTIF,
+  pourcentages,
+  sondageVisible,
+  voteOuvert,
+} from '../domain/sondage';
 import { PackOpening } from './cards/PackOpening';
 import { CardFace } from './cards/GameCard';
 
@@ -446,7 +453,7 @@ export function CarteSondage() {
   const { resultats } = useResultats(visible && !aVoter);
   // Administrateur : aperçu avant le jour J.
   if (!visible)
-    return codeAdmin && now.getTime() < Date.UTC(2026, 11, 7, 23, 0) ? (
+    return codeAdmin && SONDAGE_ACTIF && now.getTime() < FIN_VOTE ? (
       <button
         type="button"
         onClick={() => ouvrirSondage(true)}
