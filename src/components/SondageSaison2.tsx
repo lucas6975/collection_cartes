@@ -321,8 +321,8 @@ export function SondageSaison2() {
                       Saison 2, on fonce !
                     </p>
                     <p className="mt-1 max-w-[60%] text-[12.5px] font-semibold text-navy-950/80">
-                      De nouvelles cartes sécurité dès mardi. Ma collection Saison 1 reste dans mon
-                      album.
+                      De nouvelles cartes sécurité à partir du vendredi 11 décembre. Ma collection
+                      Saison 1 reste dans mon album.
                     </p>
                     <span className="mt-2 inline-flex max-w-[64%] items-center gap-1.5 rounded-full bg-navy-950/12 px-2.5 py-1 text-[11.5px] leading-tight font-bold">
                       🏁 Arrivé(e) plus tard ? Tout le monde repart de zéro, à égalité !
