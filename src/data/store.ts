@@ -178,6 +178,20 @@ class Game {
     return r;
   };
 
+  /** Sondage Saison 2 : vote enregistré sur ce téléphone (le pack bonus reste à ouvrir). */
+  noterVoteSondage = (choix: 'saison2' | 'album') => {
+    const p = this.state.progress;
+    this.commit({ ...p, sondageS2: { choix, pack: p.sondageS2?.pack ?? false } });
+  };
+
+  /** Pack bonus offert pour avoir voté (une seule fois). */
+  ouvrirPackSondage = (): PackResultat => {
+    const p = this.state.progress;
+    if (!p.sondageS2 || p.sondageS2.pack) throw new Error('Pack déjà ouvert.');
+    this.commit({ ...p, sondageS2: { ...p.sondageS2, pack: true } });
+    return this.ouvrir(true);
+  };
+
   /** Pack bonus gagné à la roue. */
   ouvrirPackRoue = (): PackResultat => {
     const p = this.state.progress;

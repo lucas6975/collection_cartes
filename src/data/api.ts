@@ -34,6 +34,11 @@ export interface EcartVisite {
   cree_le: string;
 }
 
+export interface ResultatsSondage {
+  saison2: number;
+  album: number;
+}
+
 export interface AnnonceGagnant {
   jour: number;
   nom: string;
@@ -266,6 +271,16 @@ export const api = {
       p_fuseau: fuseauHoraire(),
     }),
   /** Note qu'un inscrit a ouvert une case du calendrier (supabase/maj-avent-ouvertures.sql). */
+  sondageVoter: (jeton: string, sondage: string, choix: 'saison2' | 'album') =>
+    rpc<ResultatsSondage & { moi: string }>('sondage_voter', {
+      p_jeton: jeton,
+      p_sondage: sondage,
+      p_choix: choix,
+    }),
+  sondageResultats: (sondage: string) =>
+    rpc<ResultatsSondage>('sondage_resultats', { p_sondage: sondage }),
+  sondageMonVote: (jeton: string, sondage: string) =>
+    rpc<'saison2' | 'album' | null>('sondage_mon_vote', { p_jeton: jeton, p_sondage: sondage }),
   heureServeur: () => rpc<string>('heure_serveur', {}),
   annoncesGagnants: () => rpc<AnnonceGagnant[]>('annonces_gagnants_liste', {}),
   adminAnnoncerGagnant: (code: string, jour: number, nom: string) =>

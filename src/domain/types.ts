@@ -87,4 +87,6 @@ export interface Progress {
   ulysseOr?: { at: string; numero: number | null; test?: boolean };
   /** Cartes spéciales uniques offertes par l'administrateur. */
   speciales?: { id: string; at: string }[];
+  /** Sondage « Saison 2 » : choix voté et pack bonus de remerciement déjà ouvert. */
+  sondageS2?: { choix: 'saison2' | 'album'; pack: boolean };
 }
