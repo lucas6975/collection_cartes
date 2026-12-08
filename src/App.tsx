@@ -27,6 +27,7 @@ import { Home } from './pages/Home';
 import { Menu } from './pages/Menu';
 import { Securite } from './pages/Securite';
 import { Remontees } from './pages/Remontees';
+import { PosteGarde } from './pages/PosteGarde';
 import { Rassemblement } from './pages/Rassemblement';
 import { Portail } from './pages/Portail';
 import { EpsRecues } from './pages/EpsRecues';
@@ -45,6 +46,7 @@ export function App() {
   const [rassemblement, setRassemblement] = useState(() =>
     location.hash.startsWith('#/rassemblement'),
   );
+  const [posteGarde] = useState(() => location.hash.startsWith('#/poste-garde'));
   useEffect(() => {
     const suivre = () => setRassemblement(location.hash.startsWith('#/rassemblement'));
     window.addEventListener('hashchange', suivre);
@@ -75,6 +77,8 @@ export function App() {
 
   // QR du point de rassemblement : page ouverte à tous, sans inscription ni installation.
   if (rassemblement) return <Rassemblement />;
+  // QR du poste de garde : suivi des accueils sécurité, sans inscription ni installation.
+  if (posteGarde) return <PosteGarde />;
 
   // Lien d'échange ouvert dans le navigateur : l'échange se fait dans l'appli installée.
   if (navigateur && codeEchangeNavigateur) {

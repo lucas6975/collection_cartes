@@ -4,10 +4,12 @@
 // tablette.
 import { Check, ChevronRight, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import { Parcours } from '../components/accueil/Parcours';
 import { cx } from '../components/ui/primitives';
+import { api, type StatutAccueil } from '../data/api';
+import { useIdentite } from '../data/identite';
 import { chapitresDuLivret } from '../domain/livretsAccueil';
 import {
   LIVRETS,
@@ -128,7 +130,7 @@ export function OngletAccueilSecurite() {
 
 // ─────────────────────────────── Livret plein écran ───────────────────────────────
 
-type Etape = 'langue' | 'pages' | 'quiz' | 'resultat';
+type Etape = 'langue' | 'identite' | 'pages' | 'quiz' | 'resultat';
 
 const DRAPEAU: Record<Langue, { drapeau: string; nom: string }> = {
   fr: { drapeau: '🇫🇷', nom: 'Français' },
@@ -150,9 +152,32 @@ export function LivretAccueil() {
         ? langueParam
         : null,
   );
-  const [etape, setEtape] = useState<Etape>(langue ? 'pages' : 'langue');
+  const [etape, setEtape] = useState<Etape>(langue ? 'identite' : 'langue');
   const [essai, setEssai] = useState(0);
   const [reponses, setReponses] = useState<Reponse[]>([]);
+  const { identite, codeAdmin } = useIdentite();
+  // Suivi en direct pour le poste de garde (si la base répond ; sinon le livret marche quand même).
+  const session = useRef<{ id: string; jeton: string } | null>(null);
+  const max = useRef(0);
+  const suivre = (
+    progression: number,
+    chapitre: string,
+    statut: StatutAccueil,
+    s?: { justes: number; total: number },
+  ) => {
+    max.current = Math.max(max.current, progression);
+    if (!session.current) return;
+    api
+      .accueilAvancer({
+        ...session.current,
+        progression: max.current,
+        chapitre,
+        statut,
+        score: s?.justes,
+        scoreTotal: s?.total,
+      })
+      .catch(() => {});
+  };
 
   // Le livret prend tout l'écran : on bloque le défilement de la page derrière.
   useEffect(() => {
@@ -175,6 +200,32 @@ export function LivretAccueil() {
           onFermer={fermer}
           onChoisir={(l) => {
             setLangue(l);
+            setEtape('identite');
+          }}
+        />
+      )}
+      {etape === 'identite' && langue && (
+        <FormulaireIdentite
+          titre={info.titre}
+          langue={langue}
+          avecPlaque={id === 'transporteurs'}
+          onFermer={fermer}
+          onValider={(p) => {
+            session.current = null;
+            max.current = 0;
+            api
+              .accueilDemarrer({
+                livret: id,
+                langue,
+                ...p,
+                jeton: identite?.jeton ?? null,
+                code: codeAdmin,
+              })
+              .then((r) => {
+                session.current = r;
+                suivre(max.current, '', 'en_cours');
+              })
+              .catch(() => {});
             setEtape('pages');
           }}
         />
@@ -185,7 +236,11 @@ export function LivretAccueil() {
           chapitres={chapitresDuLivret(id, langue)}
           langue={langue}
           onFermer={fermer}
+          onChapitre={(lus, total, court) =>
+            suivre(Math.round((lus / total) * 80), court, 'en_cours')
+          }
           onQuiz={() => {
+            suivre(85, 'Quiz', 'quiz');
             setReponses([]);
             setEssai((e) => e + 1);
             setEtape('quiz');
@@ -200,6 +255,8 @@ export function LivretAccueil() {
           langue={langue}
           onFermer={fermer}
           onFini={(r) => {
+            const s = score(quizDuLivret(id, langue), r);
+            suivre(100, 'Quiz', s.reussi ? 'reussi' : 'echoue', s);
             setReponses(r);
             setEtape('resultat');
           }}
@@ -212,6 +269,7 @@ export function LivretAccueil() {
           reponses={reponses}
           langue={langue}
           onRecommencer={() => {
+            suivre(85, 'Quiz', 'quiz');
             setReponses([]);
             setEssai((e) => e + 1);
             setEtape('quiz');
@@ -294,6 +352,155 @@ function ChoixLangue({
           </div>
         </div>
       </div>
+    </>
+  );
+}
+
+const FORM: Record<
+  Langue,
+  {
+    titre: string;
+    prenom: string;
+    nom: string;
+    societe: string;
+    plaque: string;
+    go: string;
+    info: string;
+  }
+> = {
+  fr: {
+    titre: 'Qui êtes-vous ?',
+    prenom: 'Prénom',
+    nom: 'Nom',
+    societe: 'Société',
+    plaque: 'Plaque d’immatriculation',
+    go: 'Commencer',
+    info: 'Le poste de garde suit votre accueil en direct.',
+  },
+  en: {
+    titre: 'Who are you?',
+    prenom: 'First name',
+    nom: 'Last name',
+    societe: 'Company',
+    plaque: 'Licence plate',
+    go: 'Start',
+    info: 'The gatehouse follows your induction live.',
+  },
+  es: {
+    titre: '¿Quién es usted?',
+    prenom: 'Nombre',
+    nom: 'Apellido',
+    societe: 'Empresa',
+    plaque: 'Matrícula',
+    go: 'Empezar',
+    info: 'La garita sigue su acogida en directo.',
+  },
+};
+
+function FormulaireIdentite({
+  titre,
+  langue,
+  avecPlaque,
+  onFermer,
+  onValider,
+}: {
+  titre: string;
+  langue: Langue;
+  avecPlaque: boolean;
+  onFermer: () => void;
+  onValider: (p: { prenom: string; nom: string; societe: string; plaque: string | null }) => void;
+}) {
+  const t = FORM[langue];
+  const [prenom, setPrenom] = useState('');
+  const [nom, setNom] = useState('');
+  const [societe, setSociete] = useState('');
+  const [plaque, setPlaque] = useState('');
+  const complet =
+    prenom.trim() && nom.trim() && societe.trim() && (!avecPlaque || plaque.trim().length >= 4);
+  const champ =
+    'h-14 w-full rounded-2xl border-2 border-white/15 bg-white/[.07] px-4 text-[18px] font-bold text-white placeholder:text-white/35 outline-none focus:border-sun paysage-bas:h-11 paysage-bas:text-[16px]';
+  return (
+    <>
+      <BarreHaut titre={titre} onFermer={onFermer} />
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (complet)
+            onValider({
+              prenom: prenom.trim(),
+              nom: nom.trim(),
+              societe: societe.trim(),
+              plaque: avecPlaque ? plaque.trim() : null,
+            });
+        }}
+        className="flex flex-1 flex-col items-center justify-center gap-6 overflow-y-auto px-6 pb-8 select-text landscape:flex-row landscape:gap-10"
+      >
+        <img
+          src={`${BASE}mascotte.webp`}
+          alt=""
+          className="as-ulysse h-[min(26vh,200px)] w-auto landscape:h-[min(60vh,260px)]"
+        />
+        <div className="w-full max-w-sm">
+          <p className="mb-4 font-display text-[26px] font-extrabold paysage-bas:mb-2 paysage-bas:text-[20px]">
+            {t.titre}
+          </p>
+          <div className="grid gap-3 paysage-bas:gap-2">
+            <div className="grid grid-cols-2 gap-3 paysage-bas:gap-2">
+              <input
+                className={champ}
+                placeholder={t.prenom}
+                aria-label={t.prenom}
+                autoComplete="given-name"
+                value={prenom}
+                onChange={(e) => setPrenom(e.target.value)}
+                maxLength={60}
+              />
+              <input
+                className={champ}
+                placeholder={t.nom}
+                aria-label={t.nom}
+                autoComplete="family-name"
+                value={nom}
+                onChange={(e) => setNom(e.target.value)}
+                maxLength={60}
+              />
+            </div>
+            <input
+              className={champ}
+              placeholder={t.societe}
+              aria-label={t.societe}
+              autoComplete="organization"
+              value={societe}
+              onChange={(e) => setSociete(e.target.value)}
+              maxLength={80}
+            />
+            {avecPlaque && (
+              <label className="flex h-14 overflow-hidden rounded-2xl border-2 border-white/15 bg-white focus-within:border-sun paysage-bas:h-11">
+                <span className="grid w-11 shrink-0 place-items-center bg-[#003399] text-[11px] font-black text-white">
+                  🚛
+                </span>
+                <input
+                  className="min-w-0 flex-1 bg-transparent px-3 text-center font-mono text-[22px] font-black tracking-[.12em] text-navy-950 uppercase outline-none placeholder:text-[15px] placeholder:tracking-normal placeholder:text-navy-950/40 placeholder:normal-case"
+                  placeholder={t.plaque}
+                  aria-label={t.plaque}
+                  value={plaque}
+                  onChange={(e) => setPlaque(e.target.value.toUpperCase())}
+                  maxLength={20}
+                />
+                <span className="w-11 shrink-0 bg-[#003399]" />
+              </label>
+            )}
+          </div>
+          <button
+            type="submit"
+            disabled={!complet}
+            className="mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-sun font-display text-[19px] font-extrabold text-navy-950 shadow-lift transition-opacity disabled:opacity-35 paysage-bas:mt-3 paysage-bas:h-12"
+          >
+            {t.go} <ChevronRight size={20} />
+          </button>
+          <p className="mt-3 text-center text-[13px] font-semibold text-white/55">{t.info}</p>
+        </div>
+      </form>
     </>
   );
 }
