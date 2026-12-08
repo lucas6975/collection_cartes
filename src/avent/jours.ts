@@ -256,7 +256,10 @@ export const JOURS: JourAvent[] = [
             label: 'Sol mouillé',
             explication: 'Je signale et j’essuie tout liquide renversé, même s’il y a un panneau.',
             indice: 'Regarde le sol, près du panneau jaune…',
-            cibles: [{ x: 77.2, y: 68.0, r: 4.8 }],
+            cibles: [
+              { x: 77.2, y: 68.0, r: 6.5 },
+              { x: 78.2, y: 55.0, r: 5.5 },
+            ],
           },
           {
             id: 'poubelle',
@@ -276,7 +279,10 @@ export const JOURS: JourAvent[] = [
             label: 'Collègue qui crie au téléphone',
             explication: 'Le bruit au bureau fatigue tout le monde : je m’isole pour téléphoner.',
             indice: 'Près de la fenêtre, quelqu’un s’énerve…',
-            cibles: [{ x: 22.4, y: 15.9, r: 4.8 }],
+            cibles: [
+              { x: 22.4, y: 15.9, r: 6.5 },
+              { x: 22.8, y: 25.5, r: 4.5 },
+            ],
           },
           {
             id: 'oreilles',
