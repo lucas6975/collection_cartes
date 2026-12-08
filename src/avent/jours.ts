@@ -206,22 +206,103 @@ export const JOURS: JourAvent[] = [
   },
   {
     jour: 9,
-    titre: 'Memory des EPI',
+    titre: 'La chasse aux risques au bureau',
     jeux: [
       {
-        type: 'memory',
-        consigne:
-          'Retourne les cartes deux par deux : associe chaque équipement au risque dont il te protège.',
-        paires: [
-          { icone: 'HardHat', nom: 'Casque', associe: 'Chutes d’objets et chocs à la tête' },
-          { icone: 'Glasses', nom: 'Lunettes', associe: 'Projections dans les yeux' },
-          { icone: 'Ear', nom: 'Protections auditives', associe: 'Bruit' },
-          { icone: 'Hand', nom: 'Gants', associe: 'Coupures et brûlures des mains' },
-          { icone: 'Footprints', nom: 'Chaussures de sécurité', associe: 'Écrasement des pieds' },
+        type: 'anomalies',
+        contexte: 'Ce matin, j’entre dans les bureaux… et là, c’est la cata !',
+        consigne: 'Retrouve les 10 risques cachés dans la scène !',
+        image: img('jour9-bureau.webp'),
+        ratio: 1672 / 941,
+        panorama: true,
+        anomalies: [
           {
-            icone: 'Shirt',
-            nom: 'Gilet haute visibilité',
-            associe: 'Ne pas être vu par les engins',
+            id: 'rallonge',
+            emoji: '🔌',
+            label: 'Rallonge et multiprise au sol',
+            explication:
+              'Je ne laisse pas traîner de câbles dans les passages : on trébuche et on abîme le matériel électrique.',
+            indice: 'Regarde par terre, entre Ulysse et la poubelle…',
+            cibles: [{ x: 27.5, y: 70.1, r: 5.7 }],
+          },
+          {
+            id: 'escabeau',
+            emoji: '🪜',
+            label: 'Escabeau mal utilisé',
+            explication:
+              'Je ne monte pas sur les dernières marches et je ne me penche pas : je déplace l’escabeau.',
+            indice: 'Quelqu’un travaille en hauteur, au fond à droite…',
+            cibles: [{ x: 73.9, y: 15.9, r: 6.3 }],
+          },
+          {
+            id: 'etagere',
+            emoji: '📦',
+            label: 'Étagère surchargée, objets qui tombent',
+            explication: 'Je range les charges lourdes en bas et je ne surcharge pas les étagères.',
+            indice: 'Regarde ce qui tombe du rayonnage…',
+            cibles: [{ x: 82.8, y: 13.3, r: 5.7 }],
+          },
+          {
+            id: 'dessous',
+            emoji: '⚠️',
+            label: 'Collègue sous une zone de chute',
+            explication: 'Je ne passe pas sous quelqu’un qui travaille en hauteur.',
+            indice: 'Qui se trouve juste sous l’étagère ?',
+            cibles: [{ x: 84.0, y: 35.1, r: 5.1 }],
+          },
+          {
+            id: 'sol',
+            emoji: '💧',
+            label: 'Sol mouillé',
+            explication: 'Je signale et j’essuie tout liquide renversé, même s’il y a un panneau.',
+            indice: 'Regarde le sol, près du panneau jaune…',
+            cibles: [{ x: 77.2, y: 68.0, r: 4.8 }],
+          },
+          {
+            id: 'poubelle',
+            emoji: '🗑️',
+            label: 'Poubelle qui déborde, papiers au sol',
+            explication:
+              'Je vide la poubelle à temps et je ramasse ce qui traîne : risque de chute.',
+            indice: 'Regarde en bas, au milieu de l’allée…',
+            cibles: [
+              { x: 30.8, y: 85.0, r: 5.1 },
+              { x: 23.9, y: 94.0, r: 3.3 },
+            ],
+          },
+          {
+            id: 'bruit',
+            emoji: '📢',
+            label: 'Collègue qui crie au téléphone',
+            explication: 'Le bruit au bureau fatigue tout le monde : je m’isole pour téléphoner.',
+            indice: 'Près de la fenêtre, quelqu’un s’énerve…',
+            cibles: [{ x: 22.4, y: 15.9, r: 4.8 }],
+          },
+          {
+            id: 'oreilles',
+            emoji: '🎧',
+            label: 'Collègue gênée par le bruit',
+            explication:
+              'Si le bruit m’empêche de travailler, je le signale : casque anti-bruit ou salle au calme.',
+            indice: 'Quelqu’un se bouche les oreilles…',
+            cibles: [{ x: 39.8, y: 28.2, r: 3.6 }],
+          },
+          {
+            id: 'posture',
+            emoji: '💻',
+            label: 'Mauvaise posture sur l’ordinateur',
+            explication: 'Dos droit, écran à hauteur des yeux : je préviens les TMS.',
+            indice: 'Regarde comment elle est assise devant son portable…',
+            cibles: [{ x: 49.0, y: 72.3, r: 6.3 }],
+          },
+          {
+            id: 'fatigue',
+            emoji: '😩',
+            label: 'Fatigue et stress',
+            explication:
+              'J’en parle à mon manager ou au SST : la santé mentale, c’est aussi la sécurité.',
+            indice: 'Quelqu’un n’en peut plus, en bas à droite…',
+            cibles: [{ x: 91.8, y: 72.3, r: 5.7 }],
           },
         ],
       },

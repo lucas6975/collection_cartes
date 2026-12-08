@@ -17,6 +17,8 @@ export type Jeu =
       image: string;
       /** Rapport largeur / hauteur de l'image. */
       ratio: number;
+      /** Grande image en largeur : sur téléphone, on la fait glisser (avec une mini-carte). */
+      panorama?: boolean;
       anomalies: {
         id: string;
         label: string;
