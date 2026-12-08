@@ -32,6 +32,7 @@ import { Portail } from './pages/Portail';
 import { EpsRecues } from './pages/EpsRecues';
 import { BilansEvacuation } from './pages/BilansEvacuation';
 import { SecuriteShell } from './components/layout/SecuriteShell';
+import { LivretAccueil } from './pages/AccueilSecurite';
 import { PortailAuDemarrage } from './components/PortailAuDemarrage';
 
 export function App() {
@@ -143,6 +144,7 @@ export function App() {
             <Route path="securite/bilans" element={<BilansEvacuation />} />
             <Route path="securite/bilans/:id" element={<BilansEvacuation />} />
             <Route path="securite/:vue" element={<Securite />} />
+            <Route path="securite/accueil-securite/:livret" element={<LivretAccueil />} />
             <Route path="remontees" element={<Remontees />} />
           </Route>
           <Route path="portail" element={<Portail />} />

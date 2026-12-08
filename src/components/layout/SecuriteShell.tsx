@@ -25,7 +25,8 @@ export function SecuriteShell() {
         pathname === '/securite' ||
         pathname === '/remontees' ||
         pathname === '/securite/eps-recues' ||
-        ['/securite/sst', '/securite/visites'].includes(pathname),
+        ['/securite/sst', '/securite/visites'].includes(pathname) ||
+        pathname.startsWith('/securite/accueil-securite'),
     },
     { to: '/securite/accident', label: 'Urgences', icon: Phone },
     { to: '/securite/remontee', label: 'Remontée', icon: TriangleAlert },

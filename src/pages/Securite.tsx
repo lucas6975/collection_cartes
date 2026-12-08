@@ -28,8 +28,17 @@ import { COULEUR_EPS, OngletEps } from './Eps';
 import { epsDeLaSemaine } from '../domain/epsRecap';
 import { COULEUR_EVACUATION, OngletEvacuation } from './Evacuation';
 import { COULEUR_VISITES, OngletVisites } from './Visites';
+import { COULEUR_ACCUEIL, OngletAccueilSecurite } from './AccueilSecurite';
 
-type Onglet = 'sst' | 'remontee' | 'accident' | 'urgences' | 'eps' | 'evacuation' | 'visites';
+type Onglet =
+  | 'sst'
+  | 'remontee'
+  | 'accident'
+  | 'urgences'
+  | 'eps'
+  | 'evacuation'
+  | 'visites'
+  | 'accueil-securite';
 
 const BASE = import.meta.env.BASE_URL;
 const COULEUR: Record<Onglet, { fond: string; vif: string; doux: string }> = {
@@ -56,6 +65,7 @@ const COULEUR: Record<Onglet, { fond: string; vif: string; doux: string }> = {
   eps: COULEUR_EPS,
   evacuation: COULEUR_EVACUATION,
   visites: COULEUR_VISITES,
+  'accueil-securite': COULEUR_ACCUEIL,
 };
 
 /** Bandeau illustré en haut de chaque onglet. */
@@ -210,6 +220,12 @@ const CARTES: {
     sous: 'Règles, inscriptions et écarts',
     icone: ClipboardCheck,
   },
+  {
+    id: 'accueil-securite',
+    titre: 'Accueil sécurité',
+    sous: 'Intervenants · Visiteurs · Transporteurs',
+    icone: BookUser,
+  },
 ];
 
 const TITRES: Record<Onglet, string> = {
@@ -220,6 +236,7 @@ const TITRES: Record<Onglet, string> = {
   eps: 'EPS',
   evacuation: 'Évacuation',
   visites: 'Visite sécurité',
+  'accueil-securite': 'Accueil sécurité',
 };
 
 const ONGLETS: Onglet[] = [
@@ -230,6 +247,7 @@ const ONGLETS: Onglet[] = [
   'eps',
   'evacuation',
   'visites',
+  'accueil-securite',
 ];
 
 /** Espace Sécurité : l'accueil (bandes) ou une rubrique, selon l'adresse (#/securite/eps…). */
@@ -307,6 +325,7 @@ export function Securite() {
           <OngletEvacuation code={codeAdmin} jeton={identite?.jeton ?? null} />
         )}
         {vue === 'visites' && <OngletVisites code={codeAdmin} jeton={identite?.jeton ?? null} />}
+        {vue === 'accueil-securite' && <OngletAccueilSecurite />}
       </motion.div>
     </div>
   );
@@ -368,6 +387,7 @@ export const PASTEL: Record<Onglet, { fond: string; bord: string; texte: string;
     eps: { fond: '#14918B', bord: '#0F7F7A', texte: '#FFFFFF', accent: '#08403E' },
     evacuation: { fond: '#E2471F', bord: '#C2410C', texte: '#FFFFFF', accent: '#7F1D1D' },
     visites: { fond: '#CA8A04', bord: '#A16207', texte: '#FFFFFF', accent: '#713F12' },
+    'accueil-securite': { fond: '#0284C7', bord: '#0369A1', texte: '#FFFFFF', accent: '#0C4A6E' },
   };
 
 /** Ulysse en situation, pour chaque rubrique (illustrations officielles). */
@@ -379,6 +399,7 @@ export const LOGO: Record<Onglet, string> = {
   eps: 'mascotte.webp',
   evacuation: 'securite/evacuation.webp',
   visites: 'mascotte.webp',
+  'accueil-securite': 'mascotte.webp',
 };
 
 /** Illustration de fond de chaque carte et cadrage. */
@@ -604,6 +625,15 @@ function AnimCarte({ id }: { id: Onglet }) {
         ))}
       </Calque>
     );
+  if (id === 'accueil-securite')
+    return (
+      <span
+        className="as-bulle pointer-events-none absolute top-3 right-[92px] rounded-2xl rounded-br-sm bg-white px-2.5 py-1 font-display text-[13px] font-extrabold text-[#0369A1] shadow-lg"
+        aria-hidden
+      >
+        Bienvenue ! 👋
+      </span>
+    );
   if (id === 'urgences')
     return (
       <Calque largeur="100%" l={900} h={362}>
@@ -706,11 +736,12 @@ function Accueil({ onChoisir }: { onChoisir: (v: Onglet) => void }) {
               />
             ) : (
               <img
-                src={`${BASE}${c.id === 'evacuation' ? 'securite/evacuation-carte.webp' : 'mascotte.webp'}`}
+                src={`${BASE}${c.id === 'evacuation' ? 'securite/evacuation-carte.webp' : c.id === 'accueil-securite' ? 'accueil-securite/ulysse-casque.webp' : 'mascotte.webp'}`}
                 alt=""
                 className={cx(
                   'absolute -right-2 -bottom-3 h-[128px] w-auto',
-                  (c.id === 'evacuation' || c.id === 'visites') && 'sc-flotte',
+                  (c.id === 'evacuation' || c.id === 'visites' || c.id === 'accueil-securite') &&
+                    'sc-flotte',
                 )}
               />
             )}
