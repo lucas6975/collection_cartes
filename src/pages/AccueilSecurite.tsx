@@ -2,18 +2,19 @@
 // (intervenants, visiteurs, transporteurs). Chaque livret : les pages de la présentation à
 // tourner en plein écran (portrait ou paysage), puis le quiz de fin, adapté au téléphone et à la
 // tablette.
-import { Check, ChevronLeft, ChevronRight, RotateCw, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { Check, ChevronRight, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
+import { Parcours } from '../components/accueil/Parcours';
 import { cx } from '../components/ui/primitives';
+import { chapitresDuLivret } from '../domain/livretsAccueil';
 import {
   LIVRETS,
   TEXTES,
   estComplete,
   estJuste,
   estLivret,
-  pagesDuLivret,
   quizDuLivret,
   score,
   type Langue,
@@ -39,21 +40,21 @@ const STYLE: Record<
     ombre: '#9A3412',
     image: 'accueil-securite/ulysse-casque.webp',
     classeImage: 'right-1 bottom-0 h-[190px]',
-    pages: '32 pages · quiz de 5 questions',
+    pages: '12 chapitres · quiz de 5 questions',
   },
   visiteurs: {
     fond: 'linear-gradient(135deg, #3B82F6 0%, #2563EB 45%, #1E3A8A 100%)',
     ombre: '#1E3A8A',
     image: 'mascotte.webp',
     classeImage: 'right-3 -bottom-2 h-[196px]',
-    pages: '24 pages · quiz de 5 questions',
+    pages: '11 chapitres · quiz de 5 questions',
   },
   transporteurs: {
     fond: 'linear-gradient(135deg, #10B981 0%, #059669 45%, #064E3B 100%)',
     ombre: '#064E3B',
     image: 'accueil-securite/ulysse-camion.webp',
     classeImage: '-right-3 bottom-1 h-[150px]',
-    pages: '11 pages · quiz de 6 questions · 🇫🇷 🇬🇧 🇪🇸',
+    pages: '9 chapitres · quiz de 6 questions · 🇫🇷 🇬🇧 🇪🇸',
   },
 };
 
@@ -92,8 +93,8 @@ export function OngletAccueilSecurite() {
       <div className="flex items-end gap-3">
         <img src={`${BASE}mascotte.webp`} alt="" className="h-24 w-auto shrink-0" />
         <p className="mb-3 rounded-2xl rounded-bl-sm bg-white px-3.5 py-2.5 text-sm font-semibold text-navy-950 shadow-soft">
-          Choisis le livret, puis tends le téléphone ou la tablette à la personne accueillie. Les
-          pages se tournent du doigt, le quiz est à la fin !
+          Choisis le livret, puis tends le téléphone ou la tablette à la personne accueillie. Le
+          livret se lit chapitre par chapitre, le quiz est à la fin !
         </p>
       </div>
       {LIVRETS.map((l, i) => {
@@ -206,9 +207,9 @@ export function LivretAccueil() {
         />
       )}
       {etape === 'pages' && langue && (
-        <Liseuse
-          id={id}
+        <Parcours
           titre={info.titre}
+          chapitres={chapitresDuLivret(id, langue)}
           langue={langue}
           onFermer={fermer}
           onQuiz={() => {
@@ -318,187 +319,6 @@ function ChoixLangue({
               </motion.button>
             ))}
           </div>
-        </div>
-      </div>
-    </>
-  );
-}
-
-/** Les pages du livret, qui se tournent du doigt (ou avec les flèches). */
-function Liseuse({
-  id,
-  titre,
-  langue,
-  onFermer,
-  onQuiz,
-}: {
-  id: LivretId;
-  titre: string;
-  langue: Langue;
-  onFermer: () => void;
-  onQuiz: () => void;
-}) {
-  const t = TEXTES[langue];
-  const pages = useMemo(() => pagesDuLivret(id, langue), [id, langue]);
-  const [[page, sens], setPage] = useState<[number, number]>([0, 0]);
-  const [zoom, setZoom] = useState(false);
-  const [astuce, setAstuce] = useState(true);
-  const dernierTap = useRef(0);
-  const derniere = page === pages.length - 1;
-
-  const aller = useCallback(
-    (d: number) => {
-      setZoom(false);
-      setAstuce(false);
-      setPage(([p]) => {
-        const n = Math.min(pages.length - 1, Math.max(0, p + d));
-        return n === p ? [p, 0] : [n, d];
-      });
-    },
-    [pages.length],
-  );
-
-  // Clavier (tablette avec clavier, ordinateur).
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowRight' || e.key === ' ') aller(1);
-      if (e.key === 'ArrowLeft') aller(-1);
-    };
-    window.addEventListener('keydown', k);
-    return () => window.removeEventListener('keydown', k);
-  }, [aller]);
-
-  // Les pages voisines sont chargées à l'avance : la page suivante s'affiche tout de suite.
-  useEffect(() => {
-    for (const p of [page + 1, page + 2, page - 1]) {
-      if (p < 0 || p >= pages.length) continue;
-      const img = new Image();
-      img.src = `${BASE}${pages[p]}`;
-    }
-  }, [page, pages]);
-
-  const doubleTap = () => {
-    const maintenant = Date.now();
-    if (maintenant - dernierTap.current < 320) setZoom((z) => !z);
-    dernierTap.current = maintenant;
-  };
-
-  return (
-    <>
-      <BarreHaut
-        titre={titre}
-        onFermer={onFermer}
-        droite={
-          <button
-            type="button"
-            onClick={() => setZoom((z) => !z)}
-            aria-label={zoom ? 'Dézoomer' : 'Zoomer'}
-            className="grid size-10 shrink-0 place-items-center rounded-full bg-white/10 active:bg-white/20 paysage-bas:size-8"
-          >
-            {zoom ? <ZoomOut size={19} /> : <ZoomIn size={19} />}
-          </button>
-        }
-      />
-
-      <div className="relative min-h-0 flex-1 overflow-hidden [perspective:1600px]">
-        {zoom ? (
-          // Zoom : la page est agrandie et se déplace du doigt (défilement natif).
-          <div className="size-full overflow-auto overscroll-contain" onClick={doubleTap}>
-            <img
-              src={`${BASE}${pages[page]}`}
-              alt={`${t.page} ${page + 1}`}
-              className="max-w-none"
-              style={{ width: 'max(220%, 1400px)' }}
-              draggable={false}
-            />
-          </div>
-        ) : (
-          <AnimatePresence initial={false} custom={sens} mode="popLayout">
-            <motion.img
-              key={page}
-              src={`${BASE}${pages[page]}`}
-              alt={`${t.page} ${page + 1}`}
-              custom={sens}
-              variants={{
-                entre: (s: number) => ({
-                  x: s >= 0 ? '70%' : '-70%',
-                  rotateY: s >= 0 ? -35 : 35,
-                  opacity: 0,
-                }),
-                centre: { x: 0, rotateY: 0, opacity: 1 },
-                sort: (s: number) => ({
-                  x: s >= 0 ? '-55%' : '55%',
-                  rotateY: s >= 0 ? 30 : -30,
-                  opacity: 0,
-                }),
-              }}
-              initial="entre"
-              animate="centre"
-              exit="sort"
-              transition={{ type: 'spring', stiffness: 260, damping: 30 }}
-              drag="x"
-              dragConstraints={{ left: 0, right: 0 }}
-              dragElastic={0.6}
-              onDragEnd={(_, i) => {
-                if (i.offset.x < -60 || i.velocity.x < -400) aller(1);
-                else if (i.offset.x > 60 || i.velocity.x > 400) aller(-1);
-              }}
-              onClick={doubleTap}
-              draggable={false}
-              className="absolute inset-0 m-auto size-full touch-pan-y object-contain p-2 drop-shadow-[0_10px_30px_rgba(0,0,0,.5)] paysage-bas:p-0"
-            />
-          </AnimatePresence>
-        )}
-
-        {/* Astuce en portrait sur téléphone : tourner l'écran pour lire en grand. */}
-        {astuce && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center landscape:hidden md:hidden">
-            <span className="flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-[13px] font-semibold backdrop-blur">
-              <RotateCw size={16} className="as-tourne" /> {t.tourner}
-            </span>
-          </div>
-        )}
-      </div>
-
-      <div className="relative z-10 shrink-0 px-3 pt-2 pb-[calc(0.75rem+env(safe-area-inset-bottom))] paysage-bas:pt-1 paysage-bas:pb-1.5">
-        <div className="mx-auto mb-2 h-1.5 max-w-3xl overflow-hidden rounded-full bg-white/15 paysage-bas:mb-1">
-          <motion.div
-            className="h-full rounded-full bg-sun"
-            animate={{ width: `${((page + 1) / pages.length) * 100}%` }}
-          />
-        </div>
-        <div className="mx-auto flex max-w-3xl items-center gap-2">
-          <button
-            type="button"
-            onClick={() => aller(-1)}
-            disabled={page === 0}
-            className="flex h-12 items-center gap-1 rounded-full bg-white/10 pr-4 pl-3 text-[14px] font-bold disabled:opacity-30 paysage-bas:h-9"
-          >
-            <ChevronLeft size={20} /> <span className="max-[380px]:hidden">{t.precedent}</span>
-          </button>
-          <p className="flex-1 text-center text-[14px] font-bold text-white/80 tabular-nums">
-            {t.page} {page + 1} / {pages.length}
-          </p>
-          {derniere ? (
-            <motion.button
-              type="button"
-              onClick={onQuiz}
-              initial={{ scale: 0.8 }}
-              animate={{ scale: [1, 1.06, 1] }}
-              transition={{ duration: 1.4, repeat: Infinity }}
-              className="flex h-12 items-center gap-1 rounded-full bg-sun pr-3 pl-4 text-[14px] font-extrabold text-navy-950 paysage-bas:h-9"
-            >
-              {t.versQuiz} <ChevronRight size={20} />
-            </motion.button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => aller(1)}
-              className="flex h-12 items-center gap-1 rounded-full bg-white pr-3 pl-4 text-[14px] font-extrabold text-navy-950 paysage-bas:h-9"
-            >
-              <span className="max-[380px]:hidden">{t.suivant}</span> <ChevronRight size={20} />
-            </button>
-          )}
         </div>
       </div>
     </>

@@ -1,19 +1,37 @@
 import { describe, expect, it } from 'vitest';
-import {
-  LIVRETS,
-  estComplete,
-  estJuste,
-  pagesDuLivret,
-  quizDuLivret,
-  score,
-} from '../src/domain/accueilSecurite';
+import { LIVRETS, estComplete, estJuste, quizDuLivret, score } from '../src/domain/accueilSecurite';
 import { existsSync } from 'node:fs';
+import { chapitresDuLivret, type Bloc } from '../src/domain/livretsAccueil';
+import { ICONES } from '../src/components/accueil/Parcours';
 
 describe('Accueil sécurité', () => {
-  it('chaque page de chaque livret existe', () => {
+  it('chaque livret a ses chapitres, ses pictos et ses images', () => {
+    const icones = (b: Bloc): string[] =>
+      b.k === 'cartes'
+        ? b.items.map((c) => c.icone)
+        : b.k === 'regle'
+          ? [b.icone]
+          : b.k === 'pas'
+            ? b.colonnes.map((c) => c.icone)
+            : b.k === 'bacs'
+              ? b.autres.map((a) => a.icone)
+              : [];
     for (const l of LIVRETS)
-      for (const lg of l.langues)
-        for (const p of pagesDuLivret(l.id, lg)) expect(existsSync(`public/${p}`), p).toBe(true);
+      for (const lg of l.langues) {
+        const chs = chapitresDuLivret(l.id, lg);
+        expect(chs.length).toBeGreaterThan(5);
+        // Le dernier chapitre demande de s'engager avant le quiz.
+        expect(chs.at(-1)!.blocs.some((b) => b.k === 'engagement')).toBe(true);
+        expect(new Set(chs.map((c) => c.id)).size).toBe(chs.length);
+        for (const c of chs) {
+          expect(ICONES[c.icone], c.icone).toBeDefined();
+          expect(existsSync(`public/${c.image}`), c.image).toBe(true);
+          for (const b of c.blocs) {
+            for (const i of icones(b)) expect(ICONES[i], `${c.id} ${i}`).toBeDefined();
+            if (b.k === 'image') expect(existsSync(`public/${b.src}`), b.src).toBe(true);
+          }
+        }
+      }
   });
 
   it('les quiz ont des bonnes réponses valides', () => {

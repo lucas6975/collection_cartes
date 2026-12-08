@@ -1,5 +1,5 @@
 // Accueil sécurité (Espace Sécurité, Lucas et Vincent) : les livrets d'accueil des intervenants,
-// des visiteurs et des transporteurs (pages tirées des présentations officielles d'IMECA), puis le
+// des visiteurs et des transporteurs (contenu dans livretsAccueil.ts), puis le
 // quiz de fin, avec les réponses marquées comme bonnes dans les présentations.
 
 export type LivretId = 'intervenants' | 'visiteurs' | 'transporteurs';
@@ -210,20 +210,8 @@ export const LIVRETS: Livret[] = [
   },
 ];
 
-/** Nombre de pages de chaque livret (images dans public/accueil-securite/…). */
-const PAGES: Record<LivretId, number> = { intervenants: 32, visiteurs: 24, transporteurs: 11 };
-
 export const estLivret = (x: string | undefined): x is LivretId =>
   x === 'intervenants' || x === 'visiteurs' || x === 'transporteurs';
-
-/** Adresses des pages du livret (relatives à la racine de l'appli). */
-export function pagesDuLivret(id: LivretId, langue: Langue): string[] {
-  const dossier = id === 'transporteurs' ? `transport-${langue}` : id;
-  return Array.from(
-    { length: PAGES[id] },
-    (_, i) => `accueil-securite/${dossier}/${String(i + 1).padStart(2, '0')}.webp`,
-  );
-}
 
 export function quizDuLivret(id: LivretId, langue: Langue): Question[] {
   if (id === 'intervenants') return QUIZ_INTERVENANTS;
@@ -255,11 +243,12 @@ export function score(questions: Question[], reponses: Reponse[]) {
 export const TEXTES: Record<
   Langue,
   {
-    page: string;
+    chapitre: string;
+    sommaire: string;
     precedent: string;
     suivant: string;
     versQuiz: string;
-    tourner: string;
+    engagezVous: string;
     question: string;
     plusieurs: string;
     une: string;
@@ -280,11 +269,12 @@ export const TEXTES: Record<
   }
 > = {
   fr: {
-    page: 'Page',
-    precedent: 'Précédente',
-    suivant: 'Suivante',
-    versQuiz: 'Passer au quiz',
-    tourner: 'Tournez l’écran pour lire en grand',
+    chapitre: 'Chapitre',
+    sommaire: 'Sommaire',
+    precedent: 'Précédent',
+    suivant: 'Suivant',
+    versQuiz: 'Commencer le quiz',
+    engagezVous: 'Cochez la case pour commencer le quiz',
     question: 'Question',
     plusieurs: 'Plusieurs réponses possibles',
     une: 'Une seule réponse',
@@ -296,19 +286,20 @@ export const TEXTES: Record<
     faux: 'Pas tout à fait…',
     reussi: 'Bravo, accueil sécurité validé !',
     reussiTransport: 'Bravo ! Vous pouvez entrer sur le site.',
-    rate: 'Il faut 80 % de bonnes réponses. Relisez les pages et recommencez.',
+    rate: 'Il faut 80 % de bonnes réponses. Relisez le livret et recommencez.',
     recommencer: 'Recommencer le quiz',
-    revoir: 'Revoir les pages',
+    revoir: 'Relire le livret',
     terminer: 'Terminer',
     bonnesReponses: 'bonnes réponses',
     langue: 'Choisissez la langue',
   },
   en: {
-    page: 'Page',
+    chapitre: 'Chapter',
+    sommaire: 'Contents',
     precedent: 'Previous',
     suivant: 'Next',
-    versQuiz: 'Go to the quiz',
-    tourner: 'Turn the screen to read in full size',
+    versQuiz: 'Start the quiz',
+    engagezVous: 'Tick the box to start the quiz',
     question: 'Question',
     plusieurs: 'Several answers possible',
     une: 'One answer',
@@ -320,19 +311,20 @@ export const TEXTES: Record<
     faux: 'Not quite…',
     reussi: 'Well done, safety induction completed!',
     reussiTransport: 'Well done! You may enter the site.',
-    rate: 'You need 80% correct answers. Read the pages again and retry.',
+    rate: 'You need 80% correct answers. Read the booklet again and retry.',
     recommencer: 'Retry the quiz',
-    revoir: 'Read the pages again',
+    revoir: 'Read the booklet again',
     terminer: 'Finish',
     bonnesReponses: 'correct answers',
     langue: 'Choose your language',
   },
   es: {
-    page: 'Página',
+    chapitre: 'Capítulo',
+    sommaire: 'Índice',
     precedent: 'Anterior',
     suivant: 'Siguiente',
-    versQuiz: 'Ir al cuestionario',
-    tourner: 'Gire la pantalla para leer en grande',
+    versQuiz: 'Empezar el cuestionario',
+    engagezVous: 'Marque la casilla para empezar el cuestionario',
     question: 'Pregunta',
     plusieurs: 'Varias respuestas posibles',
     une: 'Una sola respuesta',
@@ -344,9 +336,9 @@ export const TEXTES: Record<
     faux: 'No del todo…',
     reussi: '¡Bravo, acogida de seguridad validada!',
     reussiTransport: '¡Bravo! Puede entrar en el sitio.',
-    rate: 'Necesita un 80 % de respuestas correctas. Vuelva a leer las páginas e inténtelo de nuevo.',
+    rate: 'Necesita un 80 % de respuestas correctas. Vuelva a leer el folleto e inténtelo de nuevo.',
     recommencer: 'Repetir el cuestionario',
-    revoir: 'Volver a leer las páginas',
+    revoir: 'Volver a leer el folleto',
     terminer: 'Terminar',
     bonnesReponses: 'respuestas correctas',
     langue: 'Elija el idioma',
