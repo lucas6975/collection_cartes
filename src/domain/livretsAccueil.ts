@@ -98,26 +98,21 @@ const bienvenue = (public_: string): Chapitre => ({
     },
     {
       k: 'ulysse',
-      texte:
-        'Bonjour, je suis Ulysse, la mascotte sécurité d’IMECA. La sécurité à IMECA est notre priorité. Suivez mes conseils et soyez acteur de votre sécurité et de celle des autres.',
+      texte: 'Salut, moi c’est Ulysse ! Ici, la sécurité passe avant tout. Suis mes conseils.',
     },
     {
       k: 'etapes',
-      titre: 'À l’issue de cette formation, vous serez capable de :',
+      titre: 'Objectifs',
       items: [
-        { titre: 'Respecter les consignes sécurité et sûreté IMECA' },
+        { titre: 'Respecter les consignes IMECA' },
         { titre: 'Agir en cas d’urgence' },
-        { titre: 'Être acteur de votre prévention et de celle des autres' },
+        { titre: 'Protéger les autres et soi-même' },
       ],
     },
     {
       k: 'citation',
       titre: 'Le mot de la direction',
-      lignes: [
-        'Notre démarche s’inscrit dans l’objectif Groupe « 100 % santé sécurité ».',
-        'Chaque personne est unique.',
-        'Sa santé et sa sécurité sont primordiales.',
-      ],
+      lignes: ['Objectif Groupe : « 100 % santé sécurité ».', 'Chaque personne compte.'],
     },
   ],
 });
@@ -137,19 +132,16 @@ const acces: Chapitre = {
         {
           icone: 'SquareParking',
           titre: 'Parking visiteurs',
-          texte:
-            'Vous êtes client ou votre visite est inférieure à 1 journée : utilisez le parking visiteurs situé devant le poste d’accueil.',
+          texte: 'Visite de moins d’1 journée : devant l’accueil.',
           ton: 'info',
         },
         {
           icone: 'SquareParking',
           titre: 'Second parking',
-          texte:
-            'Vous êtes intervenant et votre visite est supérieure à 1 journée : utilisez le second parking situé après le portail.',
+          texte: 'Intervention de plus d’1 journée : après le portail.',
           ton: 'info',
         },
-        { icone: 'Bike', titre: 'Un parking 2 roues est disponible' },
-        { icone: 'Lock', titre: 'Un local vélo sécurisé est disponible' },
+        { icone: 'Bike', titre: 'Parking 2 roues + local vélo sécurisé' },
       ],
     },
     { k: 'image', src: 'accueil-securite/parkings.webp', legende: 'Les parkings du site' },
@@ -157,23 +149,16 @@ const acces: Chapitre = {
       k: 'chiffres',
       items: [
         { valeur: '20 km/h', label: 'Vitesse limitée', ton: 'interdit' },
-        { valeur: '⟲ P', label: 'Stationnement impérativement en marche arrière', ton: 'info' },
+        { valeur: '⟲ P', label: 'Stationnement en marche arrière', ton: 'info' },
       ],
     },
     {
       k: 'cartes',
-      titre: 'Informations',
       items: [
         {
-          icone: 'Lock',
-          titre: 'Parking fermé',
-          texte: 'Le parking devra être fermé ou refermé en dehors des heures d’ouverture.',
-        },
-        {
           icone: 'Clock',
-          titre: 'Ouverture automatique du portail',
-          texte:
-            'Du lundi au vendredi de 6h00 à 9h00, de 11h45 à 14h00, puis de 16h00 à 18h00. Sinon, il faut utiliser le badge.',
+          titre: 'Portail automatique',
+          texte: 'Lun–ven : 6h–9h, 11h45–14h, 16h–18h. Sinon, badge.',
         },
       ],
     },
@@ -211,7 +196,7 @@ const epi: Chapitre = {
       ton: 'info',
       titre: 'Femmes enceintes ou allaitantes',
       texte:
-        'Dans le cadre de ses actions de prévention santé/sécurité, IMECA s’assure que les émanations issues des phases de vulcanisation sont en dessous des seuils légaux. Certaines substances contenant des traces d’agent CMR (cancérigène, mutagène et/ou reprotoxique) peuvent être émises ou subsister lors de ces phases. C’est pourquoi nous conseillons aux femmes enceintes ou allaitantes, qui seraient amenées à se déplacer dans les cellules de montage, de se rapprocher du service du personnel ou de leur médecin du travail.',
+        'La vulcanisation peut émettre des traces d’agents CMR (sous les seuils légaux). Avant d’aller dans les cellules de montage, parlez-en au service du personnel ou au médecin du travail.',
     },
   ],
 };
@@ -229,47 +214,40 @@ const reglement: Chapitre = {
       ton: 'info',
       titre: 'Règlement intérieur',
       texte:
-        'Les dispositions relatives à l’hygiène et la sécurité du règlement intérieur de l’entreprise utilisatrice sont applicables à tous les travailleurs de l’établissement, y compris aux salariés des entreprises extérieures pendant la durée de la prestation. Ces dispositions sont régulièrement affichées dans les locaux (hall d’entrée) et il est demandé explicitement aux salariés des entreprises extérieures d’en prendre connaissance.',
+        'Il s’applique aussi aux entreprises extérieures. Il est affiché dans le hall d’entrée : prenez-en connaissance.',
     },
-    {
-      k: 'texte',
-      texte:
-        'Extrait du règlement intérieur : pour les personnes de l’atelier, le personnel de maintenance du bâtiment et les intervenants sur machine.',
-    },
+    { k: 'texte', texte: 'À l’atelier et sur machine :' },
     {
       k: 'cartes',
       items: [
         {
           icone: 'Gem',
           titre: 'Bijoux interdits',
-          texte:
-            'Bagues, alliances, collier, bracelets, boucles d’oreilles PENDANTES et piercing, y compris les bracelets montres.',
+          texte: 'Bagues, colliers, bracelets, montres, boucles pendantes, piercings.',
           ton: 'interdit',
         },
         {
           icone: 'Shirt',
           titre: 'Vêtements flottants interdits',
-          texte: 'Les cravates et tout type de vêtements flottants sont également prohibés.',
+          texte: 'Cravates comprises.',
           ton: 'interdit',
         },
         {
           icone: 'Scissors',
           titre: 'Cheveux longs attachés',
-          texte: 'Les cheveux longs doivent être tenus attachés, remontés et non pendants.',
+          texte: 'Attachés et remontés.',
           ton: 'attention',
         },
         {
           icone: 'Watch',
           titre: 'Montres connectées médicales',
-          texte:
-            'Le port des montres connectées à dispositifs médicaux pourra être autorisé après validation par le médecin du travail et l’entreprise.',
+          texte: 'Possibles après accord du médecin du travail.',
           ton: 'info',
         },
         {
           icone: 'Link',
           titre: 'Tour de cou (atelier)',
-          texte:
-            'Toléré s’il est muni d’un système détachable de sécurité (anti-étranglement). Lors des interventions sur machine, le tour de cou doit être rangé dans la veste.',
+          texte: 'Avec attache anti-étranglement, rangé dans la veste sur machine.',
           ton: 'attention',
         },
       ],
@@ -299,41 +277,34 @@ const lsr: Chapitre = {
       numero: 1,
       titre: 'Formation & autorisation',
       icone: 'BadgeCheck',
-      regle:
-        'Je n’exécute que les tâches pour lesquelles j’ai été formé, validé et autorisé, afin de travailler en toute sécurité. J’établis et gère un plan de prévention avec les sous-traitants qui sont sous ma supervision.',
-      concerne:
-        'L’utilisation des ponts, des chariots élévateurs, des gerbeurs, le travail sur armoires électriques… Si je dois superviser des sous-traitants, je dois m’assurer qu’un plan de prévention est réalisé.',
-      nota: 'L’utilisation des outils électroportatifs est strictement interdite aux stagiaires et aux alternants.',
+      regle: 'Je ne fais que les tâches pour lesquelles je suis formé et autorisé.',
+      concerne: 'Ponts, chariots, gerbeurs, armoires électriques, plan de prévention.',
+      nota: 'Outils électroportatifs interdits aux stagiaires et alternants.',
     },
     {
       k: 'regle',
       numero: 2,
       titre: 'Intégrité des dispositifs de sécurité',
       icone: 'Shield',
-      regle:
-        'Je ne désactive, ne modifie ou ne contourne jamais un dispositif ou un équipement de sécurité sans une évaluation fiable des risques, effectuée par une personne compétente, et la mise en œuvre d’une méthode autorisée pour agir en toute sécurité.',
+      regle: 'Je ne désactive ni ne contourne jamais une sécurité sans analyse de risques.',
       concerne:
-        'Les sécurités machines, mais aussi la non-obstruction des issues de secours et des RIA. Les DM et extincteurs doivent être facilement accessibles, le DATI doit être porté en cas de travail isolé.',
+        'Sécurités machines, issues de secours, RIA, DM et extincteurs dégagés, DATI si travail isolé.',
     },
     {
       k: 'regle',
       numero: 3,
       titre: 'LOTOTO',
       icone: 'Lock',
-      regle:
-        'J’applique strictement les procédures LOTOTO (Lock-out / Tag-out / Try-out) pour les interventions hors production (maintenance, réglage, nettoyage…) sur toute machine ou équipement. Si la procédure standard n’est pas applicable, je m’assure qu’une évaluation fiable des risques est réalisée par une personne compétente et que les actions autorisées sont mises en œuvre.',
-      concerne:
-        'Les personnes doivent être formées et équipées du kit pour pouvoir procéder aux opérations de consignation.',
+      regle: 'Je consigne (Lock-out / Tag-out / Try-out) avant maintenance, réglage ou nettoyage.',
+      concerne: 'Personnes formées et équipées du kit de consignation.',
     },
     {
       k: 'regle',
       numero: 4,
       titre: 'Trafic',
       icone: 'Forklift',
-      regle:
-        'Je respecte le plan et les règles de circulation pour les piétons, les cyclistes, les conducteurs d’appareils mobiles de manutention et les véhicules dans les zones à haut risque identifiées dans la cartographie du site.',
-      concerne:
-        'Le respect des allées de circulation (balisage), que ce soit à l’atelier (CEF prioritaire dans les zones de cohabitation), dans le parking d’IMECA ou en déplacement (voyage).',
+      regle: 'Je respecte le plan et les règles de circulation du site.',
+      concerne: 'Allées balisées, chariot prioritaire en cohabitation, parking, déplacements.',
     },
     {
       k: 'regle',
@@ -341,9 +312,8 @@ const lsr: Chapitre = {
       titre: 'Interventions spécifiques',
       icone: 'Flame',
       regle:
-        'J’applique strictement les règles et procédures pour les interventions à haut risque : travail par point chaud, travaux sur les systèmes de distribution électrique, travail en espace confiné, travail en hauteur, travail en zone d’atmosphère explosive, manutention et travail autour de charges lourdes suspendues.',
-      concerne:
-        'Pour les points chauds, le permis de feu doit être rédigé. Cela comprend également le travail sur plateforme. Suivant la typologie du chantier, un plan de prévention ou une analyse de risque sera nécessaire.',
+        'J’applique les procédures des travaux à haut risque : point chaud, électricité, hauteur, espace confiné, ATEX, charges suspendues.',
+      concerne: 'Permis de feu pour les points chauds, plan de prévention selon le chantier.',
     },
   ],
 };
@@ -368,19 +338,18 @@ const telephone: Carte[] = [
   { icone: 'Car', titre: 'Je conduis', ton: 'interdit' },
   {
     icone: 'PersonStanding',
-    titre: 'Je marche dans les zones de coactivité',
-    texte: 'Atelier, parking, cour de réception',
+    titre: 'Je marche en zone de coactivité',
     ton: 'interdit',
   },
-  { icone: 'Footprints', titre: 'Je me déplace dans les escaliers', ton: 'interdit' },
+  { icone: 'Footprints', titre: 'Je suis dans les escaliers', ton: 'interdit' },
 ];
 
 const cohabitation: Bloc[] = [
   {
     k: 'alerte',
     ton: 'attention',
-    titre: 'Priorité dans les zones de cohabitation',
-    texte: 'Le chariot élévateur est prioritaire dans les zones de cohabitation.',
+    titre: 'Cohabitation',
+    texte: 'Le chariot élévateur est toujours prioritaire.',
   },
   {
     k: 'balisage',
@@ -402,20 +371,10 @@ const circulation: Chapitre = {
     ...cohabitation,
     {
       k: 'cartes',
-      titre: 'Port de la ceinture obligatoire (CEF) — la LSR n°4 « Trafic » impose :',
+      titre: 'LSR n°4 « Trafic »',
       items: [
-        { icone: 'Signpost', titre: 'Le respect des règles de circulation sur site', ton: 'ok' },
-        {
-          icone: 'Car',
-          titre: 'Le port de la ceinture',
-          texte: 'Lorsque le véhicule ou l’engin en est équipé',
-          ton: 'ok',
-        },
-        {
-          icone: 'Phone',
-          titre: 'L’interdiction du téléphone pendant la conduite',
-          ton: 'interdit',
-        },
+        { icone: 'Car', titre: 'Ceinture attachée', texte: 'Véhicule ou chariot', ton: 'ok' },
+        { icone: 'Phone', titre: 'Pas de téléphone en conduisant', ton: 'interdit' },
       ],
     },
     { k: 'cartes', titre: 'Je n’utilise pas mon téléphone quand :', items: telephone },
@@ -425,22 +384,20 @@ const circulation: Chapitre = {
         {
           motif: 'rouge',
           titre: 'Balisage rouge et blanc',
-          texte: 'Périmètre du chantier. Accès limité aux personnes concernées par le projet.',
+          texte: 'Chantier : personnes du projet uniquement.',
         },
         {
           motif: 'jaune',
           titre: 'Balisage jaune et noir',
-          texte:
-            'Zone d’opération dangereuse en cours. Accès strictement interdit sauf autorisation écrite sur panneau jaune.',
+          texte: 'Danger en cours : interdit sans autorisation écrite.',
         },
       ],
     },
     {
       k: 'alerte',
       ton: 'attention',
-      titre: 'Règle de balisage des machines',
-      texte:
-        'Formation électrique H0/B0 minimum pour accéder aux zones d’opérations dangereuses (hors visiteurs accompagnés). Le port des chaussures de sécurité est obligatoire dans les ateliers et la réception.',
+      titre: 'Zones machines',
+      texte: 'Habilitation H0/B0 minimum pour y entrer (sauf visiteurs accompagnés).',
     },
   ],
 };
@@ -479,9 +436,7 @@ const incendie: Chapitre = {
     {
       k: 'alerte',
       ton: 'info',
-      titre: 'Je prends ma sécurité en main',
-      texte:
-        'Je prends connaissance des plans d’évacuation et de l’emplacement des extincteurs dès mon arrivée sur le site.',
+      texte: 'Dès mon arrivée, je repère les plans d’évacuation et les extincteurs.',
     },
     {
       k: 'etapes',
@@ -489,22 +444,17 @@ const incendie: Chapitre = {
       items: [
         {
           titre: 'Je déclenche l’alerte',
-          texte:
-            'En appuyant sur un « DM » (déclencheur manuel). Les sirènes retentissent sans discontinuer pendant 5 minutes.',
+          texte: 'J’appuie sur un déclencheur manuel (DM).',
         },
         {
-          titre: 'J’essaie de l’enrayer, si j’en suis capable',
-          texte: 'Si j’ai été formé ou si j’en suis capable, avec l’extincteur adapté.',
+          titre: 'Si je sais le faire, j’utilise un extincteur',
         },
         {
-          titre: 'Sinon, je préviens les pompiers',
-          texte:
-            'Je préviens ou fais prévenir les pompiers en précisant le lieu et la cause du sinistre (18 ou 112 à partir d’un portable). Je ne raccroche jamais le premier.',
+          titre: 'Sinon, j’appelle les pompiers',
+          texte: '18 ou 112 : lieu et cause. Je ne raccroche pas le premier.',
         },
         {
-          titre: 'J’évacue',
-          texte:
-            'Je me dirige vers le point de rassemblement en prévenant les personnes rencontrées.',
+          titre: 'J’évacue et je préviens les autres',
         },
       ],
     },
@@ -512,15 +462,8 @@ const incendie: Chapitre = {
       k: 'etapes',
       titre: '🔔 Si l’alarme retentit',
       items: [
-        {
-          titre: 'J’évacue immédiatement, dans le calme',
-          texte:
-            'En suivant les consignes des guides et serre-files et selon le plan d’évacuation.',
-        },
-        {
-          titre: 'Je rejoins le point de rassemblement',
-          texte: 'Pour être identifié, et j’attends les consignes.',
-        },
+        { titre: 'J’évacue dans le calme', texte: 'Je suis les guides et serre-files.' },
+        { titre: 'Je rejoins le point de rassemblement', texte: 'Et j’attends les consignes.' },
       ],
     },
     {
@@ -528,7 +471,7 @@ const incendie: Chapitre = {
       items: [
         { valeur: '18', label: 'Pompiers', ton: 'interdit' },
         { valeur: '112', label: 'Depuis un portable', ton: 'interdit' },
-        { valeur: 'P', label: 'Point de rassemblement : parking visiteurs', ton: 'ok' },
+        { valeur: 'P', label: 'Rassemblement : parking visiteurs', ton: 'ok' },
       ],
     },
   ],
@@ -550,10 +493,10 @@ const accident: Chapitre = {
           icone: 'Shield',
           couleur: '#2563EB',
           points: [
-            'Je ne me précipite pas.',
-            'Je protège la victime sans m’exposer moi-même.',
-            'Si besoin, j’arrête l’installation avec le bouton d’arrêt d’urgence, je débranche l’appareil ou je coupe le courant s’il y a un risque électrique (en aucun cas je ne touche une personne qui s’électrocute).',
-            'Je ne déplace pas la victime sauf si elle est exposée à un danger (chute d’objet, flammes, risque d’explosion).',
+            'Je ne m’expose pas.',
+            'J’arrête la machine ou je coupe le courant.',
+            'Je ne touche pas une personne électrisée.',
+            'Je ne déplace pas la victime (sauf danger).',
           ],
         },
         {
@@ -561,9 +504,9 @@ const accident: Chapitre = {
           icone: 'Phone',
           couleur: '#EA580C',
           points: [
-            'Je préviens immédiatement le SST (Sauveteur Secouriste du Travail) de la zone ou j’appelle les secours : 18 pompiers, 15 SAMU, 112 depuis un portable.',
-            'Je précise le lieu, le nombre de victimes et les circonstances de l’accident.',
-            'Je ne raccroche que lorsque j’y suis invité.',
+            'Je préviens le SST ou j’appelle le 18 / 15 / 112.',
+            'Lieu, nombre de victimes, circonstances.',
+            'Je raccroche quand on me le dit.',
           ],
         },
         {
@@ -571,8 +514,8 @@ const accident: Chapitre = {
           icone: 'HeartPulse',
           couleur: '#16A34A',
           points: [
-            'Si je ne suis pas secouriste du travail, je recherche si la victime saigne, si elle parle, si elle respire, puis j’informe le SST.',
-            'Les secouristes sont formés à l’utilisation du défibrillateur.',
+            'Saigne ? Parle ? Respire ? J’informe le SST.',
+            'Les SST utilisent le défibrillateur.',
           ],
         },
       ],
@@ -580,7 +523,7 @@ const accident: Chapitre = {
     {
       k: 'alerte',
       ton: 'interdit',
-      texte: 'En aucun cas je ne prends l’initiative d’emmener moi-même le blessé à l’hôpital.',
+      texte: 'Je n’emmène jamais moi-même un blessé à l’hôpital.',
     },
     {
       k: 'chiffres',
@@ -604,8 +547,7 @@ const environnement: Chapitre = {
     {
       k: 'alerte',
       ton: 'attention',
-      titre: 'Le tri en entreprise est différent du tri à la maison',
-      texte: 'Le tri des déchets est l’affaire de tous !',
+      texte: 'Ici, le tri est différent de la maison !',
     },
     {
       k: 'bacs',
@@ -643,40 +585,31 @@ const surete: Chapitre = {
   image: U.mascotte,
   blocs: [
     {
-      k: 'alerte',
-      ton: 'info',
-      texte: 'La protection de notre patrimoine est un enjeu majeur pour le Groupe Michelin.',
-    },
-    {
       k: 'cartes',
       items: [
         { icone: 'Video', titre: 'Site sous vidéo protection', ton: 'info' },
         {
           icone: 'Camera',
           titre: 'Prise de vue interdite',
-          texte:
-            'L’usage des éléments de prise de vue est interdit sur l’ensemble du site (appareil photo, smartphone…). En cas de besoin, référez-vous au personnel IMECA pour qu’un responsable (manager, comité de direction, responsable environnement et prévention) valide la prise de vue.',
+          texte: 'Photo et vidéo interdites, sauf accord d’un responsable IMECA.',
           ton: 'interdit',
         },
         {
           icone: 'FileLock',
           titre: 'Documents',
-          texte:
-            'Aucun document ne doit sortir de l’entreprise sans l’autorisation du référent de ce document.',
+          texte: 'Aucun document ne sort sans autorisation.',
           ton: 'interdit',
         },
         {
           icone: 'IdCard',
           titre: 'Accès restreint',
-          texte:
-            'Votre badge vous donne accès à certaines zones de l’entreprise. Pénétrer dans une zone à laquelle vous n’avez pas accès est formellement INTERDIT.',
+          texte: 'Uniquement les zones ouvertes par votre badge.',
           ton: 'interdit',
         },
         {
           icone: 'Monitor',
           titre: 'Sûreté informatique',
-          texte:
-            'Tout accès à un point d’accès informatique nécessite auparavant une formation spécifique sûreté (GEP008), à demander à votre interlocuteur ou coordinateur IMECA.',
+          texte: 'Formation GEP008 avant tout accès au réseau.',
           ton: 'attention',
         },
       ],
@@ -699,15 +632,15 @@ const infos: Chapitre = {
         {
           icone: 'Utensils',
           titre: 'Restaurant self-service',
-          texte: 'Ouvert de 11h45 à 13h30. Tenue de ville obligatoire.',
+          texte: '11h45–13h30, en tenue de ville.',
         },
         {
           icone: 'Microwave',
           titre: 'Réfectoire',
-          texte: 'Réfrigérateur, micro-ondes, évier, fontaine à eau.',
+          texte: 'Frigo, micro-ondes, fontaine.',
         },
-        { icone: 'Trees', titre: 'Espace pique-nique' },
-        { icone: 'CupSoda', titre: 'Distributeur de boissons et friandises' },
+        { icone: 'Trees', titre: 'Pique-nique' },
+        { icone: 'CupSoda', titre: 'Distributeurs' },
       ],
     },
     {
@@ -716,14 +649,13 @@ const infos: Chapitre = {
         {
           icone: 'Cigarette',
           titre: 'Zone fumeur',
-          texte:
-            'Emplacement disponible pour la cigarette ou la cigarette électronique, sous l’auvent situé près de l’entrée principale.',
+          texte: 'Sous l’auvent, près de l’entrée.',
           ton: 'info',
         },
         {
           icone: 'Wine',
           titre: 'Alcool et stupéfiants interdits',
-          texte: 'Des contrôles peuvent être menés.',
+          texte: 'Contrôles possibles.',
           ton: 'interdit',
         },
       ],
@@ -741,10 +673,7 @@ const engagement: Chapitre = {
   blocs: [
     {
       k: 'engagement',
-      lignes: [
-        'Je m’engage à respecter les consignes vues dans ce module.',
-        'Tout manquement à ces consignes m’expose à des sanctions.',
-      ],
+      lignes: ['Je respecte les consignes de ce livret.', 'Tout manquement peut être sanctionné.'],
       coche: 'Je m’engage',
     },
   ],
@@ -799,9 +728,9 @@ const T: Record<Langue, TexteTransport> = {
       'Bienvenue à IMECA',
       'Bienvenue',
       [
-        'Vous allez passer un accueil sécurité.',
-        'À la fin de celui-ci, vous devrez répondre à un questionnaire.',
-        'Vous devez avoir 80 % de réponses justes pour pouvoir entrer sur le site.',
+        'Lisez les règles de sécurité.',
+        'Répondez au questionnaire.',
+        '80 % de bonnes réponses pour entrer.',
       ],
     ],
     plan: [
@@ -823,27 +752,27 @@ const T: Record<Langue, TexteTransport> = {
       'Incendie',
       'Témoin d’un début d’incendie',
       [
-        'Je déclenche l’alerte à l’aide d’un déclencheur manuel.',
-        'Si j’en suis capable, j’essaie d’enrayer le départ de feu, ou je préviens les pompiers (18 ou 112).',
-        'J’évacue dans le calme et rejoins le point de rassemblement sur le parking visiteurs.',
+        'J’appuie sur un déclencheur manuel.',
+        'J’éteins le feu si je sais le faire, sinon j’appelle le 18 / 112.',
+        'J’évacue vers le point de rassemblement.',
       ],
       'L’alarme retentit',
-      'J’évacue dans le calme et rejoins le point de rassemblement sur le parking visiteurs.',
+      'J’évacue au calme vers le parking visiteurs.',
     ],
     site: [
       'Règles générales · Site',
       'Site',
       [
-        'Interdiction de fumer dans l’enceinte d’IMECA',
-        'Interdiction de prendre des photos',
-        'Les claquettes / chaussures ouvertes ne sont pas autorisées lors des opérations de chargement / déchargement',
-        'Interdiction de pénétrer dans les cellules de montage de l’atelier',
+        'Fumer',
+        'Prendre des photos',
+        'Claquettes ou chaussures ouvertes',
+        'Entrer dans les cellules de montage',
       ],
       'À respecter',
       [
-        'Respecter la zone de stationnement (devant le gonfleur) en prenant garde de ne pas gêner la circulation',
-        'Ne pas utiliser son téléphone au volant et/ou en se déplaçant',
-        'Se déplacer à 20 km/h maximum',
+        'Stationner devant le gonfleur sans gêner',
+        'Pas de téléphone en roulant ou en marchant',
+        '20 km/h maximum',
         'Ne pas franchir le balisage',
       ],
     ],
@@ -851,59 +780,44 @@ const T: Record<Langue, TexteTransport> = {
       'Règles générales · EPI',
       'EPI',
       ['Chaussures de sécurité', 'Gilet de haute visibilité', 'Gants pour l’arrimage', 'Casque'],
-      'Casque obligatoire pour toute opération nécessitant l’utilisation du pont.',
+      'Casque obligatoire dès que le pont roulant est utilisé.',
     ],
     chargement: [
       'Règles générales · Chargement',
       'Chargement',
       [
-        'Vérifiez que la zone de chargement est dégagée.',
-        'Les ouvertures et fermetures des portes de remorques ou camions doivent s’effectuer véhicule à l’arrêt, moteur coupé, frein à main serré.',
-        'Assurez-vous que vos sangles sont en bon état.',
-        'Avant d’enlever les sangles, veillez à ce que la charge soit stable.',
-        'Seul le conducteur est autorisé à descendre du véhicule.',
-        'Les animaux sont interdits sur le site.',
-        'Ne restez pas à proximité des engins de manutention.',
-        'Répartissez bien les charges et respectez les consignes spécifiques d’IMECA.',
-        'Un marchepied est à disposition pour monter dans le camion.',
+        'Zone de chargement dégagée.',
+        'Portes : à l’arrêt, moteur coupé, frein serré.',
+        'Sangles en bon état, charge bien répartie.',
+        'Seul le conducteur descend. Pas d’animaux.',
+        'Restez loin des engins de manutention.',
+        'Un marchepied est à disposition.',
       ],
     ],
     dechargement: [
       'Règles générales · Déchargement',
       'Déchargement',
       [
-        'Vérifiez que la zone de déchargement est dégagée.',
-        'Les portes des remorques / camions doivent être ouvertes / fermées lorsque le véhicule est à l’arrêt, moteur coupé, frein à main serré.',
-        'Avant d’enlever les sangles, veillez à ce que la charge soit stable.',
-        'Seul le conducteur est autorisé à descendre du véhicule.',
-        'Les animaux sont interdits sur le site.',
-        'Ne restez pas à proximité des engins de manutention.',
-        'Un marchepied est à disposition pour monter dans le camion.',
+        'Zone de déchargement dégagée.',
+        'Portes : à l’arrêt, moteur coupé, frein serré.',
+        'Charge stable avant d’enlever les sangles.',
+        'Seul le conducteur descend. Pas d’animaux.',
+        'Restez loin des engins de manutention.',
       ],
     ],
     accident: [
       'Règles générales · En cas d’accident',
       'Accident',
       [
-        [
-          'Protéger',
-          [
-            'Se protéger sans s’exposer au danger.',
-            'Ne pas déplacer la victime sauf en cas de danger imminent.',
-          ],
-        ],
-        ['Alerter', ['Contacter un secouriste IMECA ou les secours (18 pompiers, 15 SAMU).']],
-        ['Secourir', ['Appliquer les gestes de premiers secours adaptés.']],
+        ['Protéger', ['Ne pas s’exposer.', 'Ne pas déplacer la victime (sauf danger).']],
+        ['Alerter', ['Secouriste IMECA ou 18 / 15.']],
+        ['Secourir', ['Gestes de premiers secours.']],
       ],
     ],
     fin: [
       'Questionnaire',
       'Questionnaire',
-      [
-        'Merci d’avoir pris connaissance de nos règles de sécurité.',
-        'Vous allez maintenant devoir répondre à un questionnaire.',
-        'Vous devez avoir 80 % de réponses justes pour pouvoir entrer sur le site.',
-      ],
+      ['Merci ! Place au questionnaire.', '80 % de bonnes réponses pour entrer.'],
       'J’ai pris connaissance des règles',
     ],
   },
@@ -911,11 +825,7 @@ const T: Record<Langue, TexteTransport> = {
     bienvenue: [
       'Welcome to IMECA',
       'Welcome',
-      [
-        'You are about to take a safety induction.',
-        'At the end of it, you will have to answer a questionnaire.',
-        'You must have 80% of correct answers to be able to enter the site.',
-      ],
+      ['Read the safety rules.', 'Answer the questionnaire.', '80% correct answers to enter.'],
     ],
     plan: [
       'Site map',
@@ -936,27 +846,22 @@ const T: Record<Langue, TexteTransport> = {
       'Fire',
       'I witness the start of a fire',
       [
-        'I trigger the alarm using a manual call point.',
-        'If I am able, I try to stop the fire, or I call the fire department (18 or 112).',
-        'I evacuate calmly and go to the assembly point in the visitor car park.',
+        'I press a manual call point.',
+        'I put out the fire if I can, otherwise I call 18 / 112.',
+        'I evacuate to the assembly point.',
       ],
       'The alarm sounds',
-      'I evacuate calmly and go to the assembly point in the visitor car park.',
+      'I calmly go to the visitor car park.',
     ],
     site: [
       'General rules · Site',
       'Site',
-      [
-        'No smoking at IMECA',
-        'No taking photos',
-        'Flip-flops / open shoes are not allowed during loading / unloading operations',
-        'No entry into the assembly cells of the workshop',
-      ],
+      ['Smoking', 'Taking photos', 'Flip-flops or open shoes', 'Entering the assembly cells'],
       'To respect',
       [
-        'Respect the parking area (in front of the inflator) and take care not to obstruct traffic',
-        'Do not use your phone while driving and/or walking',
-        'Maximum speed 20 km/h',
+        'Park in front of the inflator, without blocking',
+        'No phone while driving or walking',
+        '20 km/h maximum',
         'Do not cross the markings',
       ],
     ],
@@ -964,62 +869,44 @@ const T: Record<Langue, TexteTransport> = {
       'General rules · PPE',
       'PPE',
       ['Safety shoes', 'High-visibility vest', 'Gloves for lashing', 'Helmet'],
-      'Helmet mandatory for any operation requiring the use of the overhead crane.',
+      'Helmet mandatory when the overhead crane is used.',
     ],
     chargement: [
       'General rules · Truck loading',
       'Loading',
       [
-        'Check that the loading area is clear.',
-        'Trailer or truck doors must be opened and closed with the vehicle stationary, engine off, handbrake on.',
-        'Make sure that your straps are in good condition.',
-        'Before removing the straps, make sure the load is stable.',
-        'Only the driver is allowed to get out of the vehicle.',
-        'Pets are not allowed on site.',
-        'Do not stay near handling equipment.',
-        'Distribute the load well and follow IMECA’s specific instructions.',
-        'A step stool is available to get into the truck.',
+        'Loading area clear.',
+        'Doors: vehicle stopped, engine off, handbrake on.',
+        'Straps in good condition, load well distributed.',
+        'Only the driver gets out. No pets.',
+        'Stay away from handling equipment.',
+        'A step stool is available.',
       ],
     ],
     dechargement: [
       'General rules · Truck unloading',
       'Unloading',
       [
-        'Check that the unloading area is clear.',
-        'Trailer / truck doors must be opened / closed when the vehicle is stationary, engine off, handbrake on.',
-        'Before removing the straps, make sure the load is stable.',
-        'Only the driver is allowed to get out of the vehicle.',
-        'Pets are not allowed on site.',
-        'Do not stay near handling equipment.',
-        'A step stool is available to get into the truck.',
+        'Unloading area clear.',
+        'Doors: vehicle stopped, engine off, handbrake on.',
+        'Load stable before removing the straps.',
+        'Only the driver gets out. No pets.',
+        'Stay away from handling equipment.',
       ],
     ],
     accident: [
       'General rules · In the event of an accident',
       'Accident',
       [
-        [
-          'Protect',
-          [
-            'Protect yourself without exposing yourself to danger.',
-            'Do not move the victim unless there is imminent danger.',
-          ],
-        ],
-        [
-          'Alert',
-          ['Contact an IMECA first aider or the emergency services (18 fire, 15 ambulance).'],
-        ],
-        ['Rescue', ['Apply appropriate first aid.']],
+        ['Protect', ['Do not expose yourself.', 'Do not move the victim (unless in danger).']],
+        ['Alert', ['IMECA first aider or 18 / 15.']],
+        ['Rescue', ['First aid.']],
       ],
     ],
     fin: [
       'Questionnaire',
       'Questionnaire',
-      [
-        'Thank you for reading our safety rules.',
-        'You will now have to answer a questionnaire.',
-        'You must have 80% of correct answers to be able to enter the site.',
-      ],
+      ['Thank you! Now the questionnaire.', '80% correct answers to enter.'],
       'I have read the rules',
     ],
   },
@@ -1028,9 +915,9 @@ const T: Record<Langue, TexteTransport> = {
       'Bienvenidos a IMECA',
       'Bienvenida',
       [
-        'Va a realizar una acogida de seguridad.',
-        'Al final, tendrá que responder a un cuestionario.',
-        'Debe tener un 80 % de respuestas correctas para poder entrar en el sitio.',
+        'Lea las normas de seguridad.',
+        'Responda al cuestionario.',
+        '80 % de respuestas correctas para entrar.',
       ],
     ],
     plan: [
@@ -1052,27 +939,22 @@ const T: Record<Langue, TexteTransport> = {
       'Fuego',
       'Soy testigo de un inicio de fuego',
       [
-        'Activo la alarma con un pulsador manual.',
-        'Si puedo, intento detener el fuego, o llamo a los bomberos (18 o 112).',
-        'Evacúo con calma y voy al punto de encuentro en el aparcamiento de visitantes.',
+        'Pulso un pulsador manual.',
+        'Apago el fuego si sé hacerlo, si no llamo al 18 / 112.',
+        'Evacúo al punto de encuentro.',
       ],
       'Suena la alarma',
-      'Evacúo con calma y voy al punto de encuentro en el aparcamiento de visitantes.',
+      'Voy con calma al aparcamiento de visitantes.',
     ],
     site: [
       'Reglas generales · Sitio',
       'Sitio',
-      [
-        'Prohibido fumar en los locales de IMECA',
-        'Prohibido hacer fotos',
-        'No se permiten chanclas / zapatos abiertos durante las operaciones de carga y descarga',
-        'Prohibido entrar en las celdas de montaje del taller',
-      ],
+      ['Fumar', 'Hacer fotos', 'Chanclas o zapatos abiertos', 'Entrar en las celdas de montaje'],
       'A respetar',
       [
-        'Respete la zona de aparcamiento (delante del inflador), procurando no obstaculizar el tráfico',
-        'No utilice el teléfono mientras conduce y/o se desplaza',
-        'Circular a una velocidad máxima de 20 km/h',
+        'Aparcar delante del inflador sin molestar',
+        'Sin teléfono al conducir o caminar',
+        '20 km/h máximo',
         'No cruce las marcas',
       ],
     ],
@@ -1080,64 +962,44 @@ const T: Record<Langue, TexteTransport> = {
       'Reglas generales · EPI',
       'EPI',
       ['Zapatos de seguridad', 'Chaleco de alta visibilidad', 'Guantes de amarre', 'Casco'],
-      'Casco obligatorio para cualquier operación que requiera el uso del puente grúa.',
+      'Casco obligatorio si se usa el puente grúa.',
     ],
     chargement: [
       'Reglas generales · Carga',
       'Carga',
       [
-        'Compruebe que la zona de carga está despejada.',
-        'Las puertas de los remolques y camiones deben abrirse y cerrarse con el vehículo parado, el motor apagado y el freno de mano echado.',
-        'Asegúrese de que sus correas están en buen estado.',
-        'Antes de retirar las correas, asegúrese de que la carga es estable.',
-        'Sólo el conductor está autorizado a salir del vehículo.',
-        'No se admiten animales en el recinto.',
-        'No permanezca cerca del equipo de manipulación.',
-        'Distribuya bien las cargas y siga las instrucciones específicas de IMECA.',
-        'Hay un escalón disponible para subir al camión.',
+        'Zona de carga despejada.',
+        'Puertas: vehículo parado, motor apagado, freno echado.',
+        'Correas en buen estado, carga bien repartida.',
+        'Solo baja el conductor. Sin animales.',
+        'Lejos de los equipos de manipulación.',
+        'Hay un escalón disponible.',
       ],
     ],
     dechargement: [
       'Reglas generales · Descarga',
       'Descarga',
       [
-        'Compruebe que la zona de descarga está despejada.',
-        'Las puertas de los remolques / camiones deben abrirse / cerrarse con el vehículo parado, el motor apagado y el freno de mano echado.',
-        'Antes de retirar las correas, asegúrese de que la carga es estable.',
-        'Sólo el conductor está autorizado a salir del vehículo.',
-        'No se admiten animales en el recinto.',
-        'No permanezca cerca del equipo de manipulación.',
-        'Hay un escalón disponible para subir al camión.',
+        'Zona de descarga despejada.',
+        'Puertas: vehículo parado, motor apagado, freno echado.',
+        'Carga estable antes de quitar las correas.',
+        'Solo baja el conductor. Sin animales.',
+        'Lejos de los equipos de manipulación.',
       ],
     ],
     accident: [
       'Reglas generales · En caso de accidente',
       'Accidente',
       [
-        [
-          'Proteger',
-          [
-            'Protegerse sin exponerse al peligro.',
-            'No mover a la víctima salvo en caso de peligro inminente.',
-          ],
-        ],
-        [
-          'Alertar',
-          [
-            'Contactar con un socorrista de IMECA o con los servicios de emergencia (18 bomberos, 15 ambulancia).',
-          ],
-        ],
-        ['Socorrer', ['Aplicar los primeros auxilios adecuados.']],
+        ['Proteger', ['No exponerse.', 'No mover a la víctima (salvo peligro).']],
+        ['Alertar', ['Socorrista IMECA o 18 / 15.']],
+        ['Socorrer', ['Primeros auxilios.']],
       ],
     ],
     fin: [
       'Cuestionario',
       'Cuestionario',
-      [
-        'Gracias por leer nuestras normas de seguridad.',
-        'Ahora tendrá que responder a un cuestionario.',
-        'Necesita un 80 % de respuestas correctas para entrar en el sitio.',
-      ],
+      ['¡Gracias! Ahora el cuestionario.', '80 % de respuestas correctas para entrar.'],
       'He leído las normas',
     ],
   },
@@ -1230,6 +1092,7 @@ function transporteurs(l: Langue): Chapitre[] {
       blocs: [
         {
           k: 'cartes',
+          titre: l === 'fr' ? 'Interdit' : l === 'en' ? 'Forbidden' : 'Prohibido',
           items: t.site[2].map((x, i) => ({
             icone: ICONES_SITE[i],
             titre: x,

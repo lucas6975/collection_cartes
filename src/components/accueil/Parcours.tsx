@@ -531,12 +531,15 @@ export function Parcours({
   langue,
   onFermer,
   onQuiz,
+  onChapitre,
 }: {
   titre: string;
   chapitres: Chapitre[];
   langue: Langue;
   onFermer: () => void;
   onQuiz: () => void;
+  /** Chapitres déjà lus, pour le suivi en direct du poste de garde. */
+  onChapitre?: (lus: number, total: number, titre: string) => void;
 }) {
   const t = TEXTES[langue];
   const [n, setN] = useState(0);
@@ -549,8 +552,10 @@ export function Parcours({
   const avecEngagement = ch.blocs.some((b) => b.k === 'engagement');
 
   const aller = (i: number) => {
+    const lus = new Set(vus).add(i);
     setN(i);
-    setVus((v) => new Set(v).add(i));
+    setVus(lus);
+    onChapitre?.(lus.size, chapitres.length, chapitres[i].court);
   };
 
   // Nouveau chapitre : on remonte en haut et la puce du sommaire se place au centre.

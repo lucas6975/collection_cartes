@@ -817,7 +817,21 @@
 .as-halo {
   animation: podium-halo 2.4s ease-in-out infinite;
 }
+/* Lent travelling sur les scènes des cartes. */
+.as-zoom {
+  transform-origin: 70% 50%;
+  animation: as-zoom 9s ease-in-out infinite alternate;
+}
+@keyframes as-zoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.09);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
+  .as-zoom,
   .as-ulysse,
   .as-cle,
   .as-bulle,

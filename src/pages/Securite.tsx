@@ -412,6 +412,11 @@ const FOND: Partial<Record<Onglet, { image: string; position: string; decale?: s
   evacuation: { image: 'securite/fond-evacuation.webp', position: '50% 35%', decale: '30%' },
   visites: { image: 'securite/fond-visites.webp', position: '50% 50%', decale: '30%' },
   eps: { image: 'securite/fond-eps.webp', position: '50% 50%', decale: '30%' },
+  'accueil-securite': {
+    image: 'accueil-securite/carte-accueil.webp',
+    position: '35% 40%',
+    decale: '30%',
+  },
 };
 
 /**
@@ -625,15 +630,6 @@ function AnimCarte({ id }: { id: Onglet }) {
         ))}
       </Calque>
     );
-  if (id === 'accueil-securite')
-    return (
-      <span
-        className="as-bulle pointer-events-none absolute top-3 right-[92px] rounded-2xl rounded-br-sm bg-white px-2.5 py-1 font-display text-[13px] font-extrabold text-[#0369A1] shadow-lg"
-        aria-hidden
-      >
-        Bienvenue ! 👋
-      </span>
-    );
   if (id === 'urgences')
     return (
       <Calque largeur="100%" l={900} h={362}>
@@ -736,12 +732,11 @@ function Accueil({ onChoisir }: { onChoisir: (v: Onglet) => void }) {
               />
             ) : (
               <img
-                src={`${BASE}${c.id === 'evacuation' ? 'securite/evacuation-carte.webp' : c.id === 'accueil-securite' ? 'accueil-securite/ulysse-casque.webp' : 'mascotte.webp'}`}
+                src={`${BASE}${c.id === 'evacuation' ? 'securite/evacuation-carte.webp' : 'mascotte.webp'}`}
                 alt=""
                 className={cx(
                   'absolute -right-2 -bottom-3 h-[128px] w-auto',
-                  (c.id === 'evacuation' || c.id === 'visites' || c.id === 'accueil-securite') &&
-                    'sc-flotte',
+                  (c.id === 'evacuation' || c.id === 'visites') && 'sc-flotte',
                 )}
               />
             )}

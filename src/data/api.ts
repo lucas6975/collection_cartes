@@ -632,7 +632,67 @@ export const api = {
 
   adminSupprimer: (code: string, id: string) =>
     rpc<null>('admin_supprimer', { p_code: code, p_id: id }),
+
+  // Accueil sécurité suivi en direct (supabase/maj-accueil-securite.sql).
+  accueilDemarrer: (p: {
+    livret: string;
+    langue: string;
+    prenom: string;
+    nom: string;
+    societe: string;
+    plaque: string | null;
+    jeton: string | null;
+    code: string | null;
+  }) =>
+    rpc<{ id: string; jeton: string }>('accueil_demarrer', {
+      p_livret: p.livret,
+      p_langue: p.langue,
+      p_prenom: p.prenom,
+      p_nom: p.nom,
+      p_societe: p.societe,
+      p_plaque: p.plaque,
+      p_jeton: p.jeton,
+      p_code: p.code,
+    }),
+  accueilAvancer: (p: {
+    id: string;
+    jeton: string;
+    progression: number;
+    chapitre: string;
+    statut: StatutAccueil;
+    score?: number;
+    scoreTotal?: number;
+  }) =>
+    rpc<null>('accueil_avancer', {
+      p_id: p.id,
+      p_jeton: p.jeton,
+      p_progression: p.progression,
+      p_chapitre: p.chapitre,
+      p_statut: p.statut,
+      p_score: p.score ?? null,
+      p_score_total: p.scoreTotal ?? null,
+    }),
+  posteGardeListe: (cle: string) => rpc<AccueilEnDirect[]>('poste_garde_liste', { p_cle: cle }),
 };
+
+export type StatutAccueil = 'en_cours' | 'quiz' | 'reussi' | 'echoue';
+
+export interface AccueilEnDirect {
+  id: string;
+  livret: 'intervenants' | 'visiteurs' | 'transporteurs';
+  langue: string;
+  prenom: string;
+  nom: string;
+  societe: string;
+  plaque: string | null;
+  debut: string;
+  maj: string;
+  progression: number;
+  chapitre: string | null;
+  statut: StatutAccueil;
+  score: number | null;
+  score_total: number | null;
+}
 
 /** Réponse à une question d'EPS (type 1 à 4, fréquence 1 à 4). */
 export interface ReponseEps {

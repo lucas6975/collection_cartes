@@ -33,57 +33,30 @@ export const COULEUR_ACCUEIL = {
 
 const STYLE: Record<
   LivretId,
-  { fond: string; ombre: string; image: string; classeImage: string; pages: string }
+  { couleur: string; ombre: string; image: string; position: string; pages: string }
 > = {
   intervenants: {
-    fond: 'linear-gradient(135deg, #F97316 0%, #EA580C 45%, #9A3412 100%)',
+    couleur: '#EA580C',
     ombre: '#9A3412',
-    image: 'accueil-securite/ulysse-casque.webp',
-    classeImage: 'right-1 bottom-0 h-[190px]',
+    image: 'accueil-securite/carte-intervenants.webp',
+    position: '60% 40%',
     pages: '12 chapitres · quiz de 5 questions',
   },
   visiteurs: {
-    fond: 'linear-gradient(135deg, #3B82F6 0%, #2563EB 45%, #1E3A8A 100%)',
+    couleur: '#2563EB',
     ombre: '#1E3A8A',
-    image: 'mascotte.webp',
-    classeImage: 'right-3 -bottom-2 h-[196px]',
+    image: 'accueil-securite/carte-visiteurs.webp',
+    position: '20% 30%',
     pages: '11 chapitres · quiz de 5 questions',
   },
   transporteurs: {
-    fond: 'linear-gradient(135deg, #10B981 0%, #059669 45%, #064E3B 100%)',
+    couleur: '#059669',
     ombre: '#064E3B',
-    image: 'accueil-securite/ulysse-camion.webp',
-    classeImage: '-right-3 bottom-1 h-[150px]',
+    image: 'accueil-securite/carte-transporteurs.webp',
+    position: '50% 40%',
     pages: '9 chapitres · quiz de 6 questions · 🇫🇷 🇬🇧 🇪🇸',
   },
 };
-
-/** Petite animation propre à chaque grande carte. */
-function Decor({ id }: { id: LivretId }) {
-  if (id === 'intervenants')
-    return (
-      <span className="pointer-events-none absolute top-3 right-4" aria-hidden>
-        <span className="as-cle block text-[30px]">🔧</span>
-      </span>
-    );
-  if (id === 'visiteurs')
-    return (
-      <span
-        className="as-bulle pointer-events-none absolute top-3 right-3 rounded-2xl rounded-br-sm bg-white px-3 py-1.5 font-display text-[15px] font-extrabold text-[#1E3A8A] shadow-lg"
-        aria-hidden
-      >
-        Bienvenue ! 👋
-      </span>
-    );
-  return (
-    <span
-      className="pointer-events-none absolute inset-x-0 bottom-0 h-3 overflow-hidden"
-      aria-hidden
-    >
-      <span className="as-route absolute inset-y-[5px] -left-10 right-0 border-t-[3px] border-dashed border-white/60" />
-    </span>
-  );
-}
 
 /** L'accueil de la rubrique : trois grandes cartes. */
 export function OngletAccueilSecurite() {
@@ -108,28 +81,28 @@ export function OngletAccueilSecurite() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ delay: 0.08 + i * 0.12, type: 'spring', stiffness: 320, damping: 20 }}
             whileTap={{ scale: 0.97 }}
-            className="relative flex min-h-[176px] w-full flex-col justify-end overflow-hidden rounded-[28px] p-5 text-left text-white shadow-lift"
-            style={{ background: s.fond }}
+            className="relative flex min-h-[188px] w-full flex-col justify-end overflow-hidden rounded-[28px] p-5 text-left text-white shadow-lift"
+            style={{ background: s.ombre }}
           >
-            <span
-              className="pointer-events-none absolute -top-16 -right-10 size-56 rounded-full bg-white/10"
-              aria-hidden
-            />
-            <span
-              className="pointer-events-none absolute -bottom-20 left-1/3 size-48 rounded-full bg-black/10"
-              aria-hidden
-            />
+            {/* La scène d'Ulysse en plein cadre, fondue dans la couleur du livret à gauche. */}
             <img
               src={`${BASE}${s.image}`}
               alt=""
-              className={cx(
-                'as-ulysse absolute w-auto drop-shadow-[0_8px_14px_rgba(0,0,0,.3)]',
-                s.classeImage,
-              )}
-              style={{ animationDelay: `${i * 0.4}s` }}
+              className="as-zoom absolute inset-y-0 right-0 h-full w-[78%] object-cover"
+              style={{
+                objectPosition: s.position,
+                maskImage: 'linear-gradient(90deg, transparent 0%, #000 34%)',
+                WebkitMaskImage: 'linear-gradient(90deg, transparent 0%, #000 34%)',
+                animationDelay: `${i * 0.5}s`,
+              }}
             />
-            <Decor id={l.id} />
-            <span className="relative max-w-[58%]">
+            <span
+              className="absolute inset-0"
+              style={{
+                background: `linear-gradient(90deg, ${s.couleur} 0%, ${s.couleur}E6 32%, ${s.couleur}66 58%, transparent 85%), linear-gradient(0deg, ${s.ombre}AA 0%, transparent 45%)`,
+              }}
+            />
+            <span className="relative max-w-[62%]">
               <b className="block font-display text-[27px] leading-none font-black tracking-tight uppercase drop-shadow-[0_2px_6px_rgba(0,0,0,.3)]">
                 {l.titre}
               </b>
