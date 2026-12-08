@@ -10,10 +10,31 @@ const BASE = import.meta.env.BASE_URL;
 const CLE = 'team-ulysse-poste-garde';
 const RAFRAICHIR = 4000;
 
-const LIVRET: Record<AccueilEnDirect['livret'], { nom: string; emoji: string; couleur: string }> = {
-  intervenants: { nom: 'Intervenant', emoji: '🛠️', couleur: '#EA580C' },
-  visiteurs: { nom: 'Visiteur', emoji: '👋', couleur: '#2563EB' },
-  transporteurs: { nom: 'Transporteur', emoji: '🚛', couleur: '#059669' },
+const LIVRET: Record<
+  AccueilEnDirect['livret'],
+  { nom: string; emoji: string; couleur: string; image: string; position: string }
+> = {
+  intervenants: {
+    nom: 'Intervenant',
+    emoji: '🛠️',
+    couleur: '#EA580C',
+    image: 'carte-intervenants.webp',
+    position: '40% 30%',
+  },
+  visiteurs: {
+    nom: 'Visiteur',
+    emoji: '👋',
+    couleur: '#2563EB',
+    image: 'carte-visiteurs.webp',
+    position: '30% 25%',
+  },
+  transporteurs: {
+    nom: 'Transporteur',
+    emoji: '🚛',
+    couleur: '#059669',
+    image: 'carte-transporteurs.webp',
+    position: '50% 35%',
+  },
 };
 
 const STATUT = {
@@ -279,12 +300,25 @@ function CartePersonne({ p, maintenant }: { p: AccueilEnDirect; maintenant: Date
         p.statut === 'echoue' && 'ring-4 ring-[#EF4444]',
       )}
     >
-      <div
-        className="flex items-center gap-2 px-4 py-2 text-[14px] font-extrabold text-white"
-        style={{ background: l.couleur }}
-      >
-        <span className="text-[18px]">{l.emoji}</span> {l.nom}
-        <span className="ml-auto font-semibold text-white/85">Arrivé à {heure(p.debut)}</span>
+      {/* Bandeau illustré du livret. */}
+      <div className="relative flex h-[72px] items-end gap-2 overflow-hidden px-4 pb-2 text-[15px] font-extrabold text-white">
+        <img
+          src={`${BASE}accueil-securite/${l.image}`}
+          alt=""
+          className="absolute inset-0 size-full object-cover"
+          style={{ objectPosition: l.position }}
+        />
+        <span
+          className="absolute inset-0"
+          style={{
+            background: `linear-gradient(90deg, ${l.couleur} 0%, ${l.couleur}CC 40%, ${l.couleur}33 100%)`,
+          }}
+        />
+        <span className="relative text-[20px]">{l.emoji}</span>
+        <span className="relative drop-shadow">{l.nom}</span>
+        <span className="relative ml-auto rounded-full bg-black/35 px-2.5 py-0.5 text-[13px] font-bold">
+          Arrivé à {heure(p.debut)}
+        </span>
       </div>
       <div className="flex items-center gap-4 p-4">
         <Anneau valeur={p.progression} couleur={s.couleur} emoji={fini ? s.emoji : undefined} />

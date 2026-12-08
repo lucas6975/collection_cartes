@@ -41,7 +41,7 @@ const STYLE: Record<
     couleur: '#EA580C',
     ombre: '#9A3412',
     image: 'accueil-securite/carte-intervenants.webp',
-    position: '60% 40%',
+    position: '40% 30%',
     pages: '12 chapitres · quiz de 5 questions',
   },
   visiteurs: {
