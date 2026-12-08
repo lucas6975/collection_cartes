@@ -300,7 +300,7 @@ export const JOURS: JourAvent[] = [
             emoji: '😩',
             label: 'Fatigue et stress',
             explication:
-              'J’en parle à mon manager ou au SST : la santé mentale, c’est aussi la sécurité.',
+              'J’en parle à un collègue ou à mon manager : la santé mentale, c’est aussi la sécurité.',
             indice: 'Quelqu’un n’en peut plus, en bas à droite…',
             cibles: [{ x: 91.8, y: 72.3, r: 5.7 }],
           },
