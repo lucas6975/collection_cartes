@@ -268,9 +268,9 @@ function Annonce({ onSuite }: { onSuite: () => void }) {
         Merci la Team ! 💛
       </h1>
       <p className="mt-3 text-[15px] leading-relaxed text-white/85">
-        1 mois après le lancement de l’appli, on vous a vus ouvrir vos packs chaque matin, courir
-        après la carte qui manque, échanger dans les couloirs… Tout le monde s’est pris au
-        jeu&nbsp;! 🔥 Et votre culture sécurité s’est renforcée en vous amusant. Merci&nbsp;!
+        1 mois après le lancement de l’appli, on vous a vus ouvrir vos packs chaque matin, traquer
+        la carte qui manque, échanger dans les couloirs… Tout le monde s’est pris au jeu&nbsp;! 🔥
+        Et votre culture sécurité s’est renforcée en vous amusant. Merci&nbsp;!
       </p>
       <div className="mt-5 grid grid-cols-3 gap-2">
         {chiffres.map((c, i) => (
