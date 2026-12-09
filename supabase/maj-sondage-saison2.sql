@@ -58,8 +58,8 @@ returns jsonb language sql stable security definer set search_path = public as $
     'joueurs', (select count(*) from participants),
     'packs', (select coalesce(sum(jsonb_array_length(packs)), 0) from packs_suivi
               where jsonb_typeof(packs) = 'array' and not coalesce(hors_classement, false)),
-    'complets', (select count(*) from packs_suivi
-                 where cartes >= 36 and not coalesce(hors_classement, false))
+    'cartes', (select coalesce(sum(cartes), 0) from packs_suivi
+               where not coalesce(hors_classement, false))
   );
 $$;
 revoke execute on function public.stats_team() from public;

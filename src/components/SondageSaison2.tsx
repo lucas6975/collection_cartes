@@ -194,7 +194,7 @@ export function ResultatsSondageBarres({
 
 /** Annonce avant le vote : 1 mois de Team Ulysse, merci à tous, et les vrais chiffres. */
 function Annonce({ onSuite }: { onSuite: () => void }) {
-  const [stats, setStats] = useState<{ joueurs: number; packs: number; complets: number } | null>(
+  const [stats, setStats] = useState<{ joueurs: number; packs: number; cartes: number } | null>(
     null,
   );
   useEffect(() => {
@@ -204,9 +204,41 @@ function Annonce({ onSuite }: { onSuite: () => void }) {
       .catch(() => undefined);
   }, []);
   const chiffres = [
-    { v: stats?.joueurs, l: 'collègues dans la Team', e: '🤝' },
-    { v: stats?.packs, l: 'packs ouverts', e: '🎁' },
-    { v: stats?.complets, l: 'albums complets', e: '🏆' },
+    {
+      v: stats?.joueurs,
+      l: 'collègues dans la Team',
+      visuel: (
+        <img
+          src={`${BASE}coalition-equipe.webp`}
+          alt=""
+          className="size-full object-cover object-[60%_30%]"
+        />
+      ),
+    },
+    {
+      v: stats?.packs,
+      l: 'packs ouverts',
+      visuel: (
+        <img
+          src={`${BASE}cartes-scene.webp`}
+          alt=""
+          className="size-full object-cover object-[50%_70%]"
+        />
+      ),
+    },
+    {
+      v: stats?.cartes,
+      l: 'cartes sécurité découvertes',
+      visuel: (
+        <div className="flex size-full items-center justify-center bg-gradient-to-br from-[#2563A6] to-[#0B2347] pt-1">
+          <Mini id="consignation" w={30} rot={-12} />
+          <div className="-mx-2.5 -translate-y-1">
+            <Mini id="ulysse" w={34} rot={0} />
+          </div>
+          <Mini id="lsr-2-dispositifs" w={30} rot={12} />
+        </div>
+      ),
+    },
   ];
   return (
     <div className="text-center text-white">
@@ -241,13 +273,13 @@ function Annonce({ onSuite }: { onSuite: () => void }) {
             initial={{ y: 16, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.3 + i * 0.12 }}
-            className="rounded-2xl bg-white/10 px-2 py-3 ring-1 ring-white/15"
+            className="overflow-hidden rounded-2xl bg-white/10 pb-3 ring-1 ring-white/15"
           >
-            <p className="text-[20px]">{c.e}</p>
-            <p className="font-display text-[26px] leading-none font-extrabold text-sun tabular-nums">
-              {c.v ?? '…'}
+            <div className="h-[68px] overflow-hidden">{c.visuel}</div>
+            <p className="mt-2 font-display text-[24px] leading-none font-extrabold text-sun tabular-nums">
+              {c.v?.toLocaleString('fr-FR') ?? '…'}
             </p>
-            <p className="mt-1 text-[11.5px] leading-tight text-white/75">{c.l}</p>
+            <p className="mt-1 px-1.5 text-[11.5px] leading-tight text-white/75">{c.l}</p>
           </motion.div>
         ))}
       </div>
