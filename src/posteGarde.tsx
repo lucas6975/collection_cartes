@@ -3,6 +3,7 @@
 // sécurité, jamais l'appli Team Ulysse.
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { surveillerMisesAJour } from './miseAJour';
 import { PosteGarde } from './pages/PosteGarde';
 import './styles/index.css';
 
@@ -11,3 +12,6 @@ createRoot(document.getElementById('root')!).render(
     <PosteGarde />
   </StrictMode>,
 );
+
+// Écran allumé toute la journée : il charge tout seul chaque nouvelle version du site.
+surveillerMisesAJour('poste-garde/index.html');

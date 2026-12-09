@@ -15,7 +15,7 @@ export default defineConfig({
     // Deux pages : l'appli Team Ulysse et l'appli « Poste de garde » (épinglable à part).
     rollupOptions: {
       input: {
-        main: resolve(import.meta.dirname, 'index.html'),
+        index: resolve(import.meta.dirname, 'index.html'),
         posteGarde: resolve(import.meta.dirname, 'poste-garde/index.html'),
       },
     },

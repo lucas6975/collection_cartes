@@ -6,7 +6,10 @@
 // affichée.
 
 const CLE = 'team-ulysse-maj';
-const SCRIPT = /assets\/index-[\w-]+\.js/;
+// Script principal de la page : index-….js (Team Ulysse) ou posteGarde-….js (poste de garde).
+const SCRIPT = /assets\/(?:index|posteGarde)-[\w-]+\.js/;
+/** Page à comparer : celle de l'appli, ou poste-garde/index.html pour le poste de garde. */
+let PAGE = 'index.html';
 /** Délai avant de retenter une même version si le cache a renvoyé l'ancienne page. */
 const NOUVEL_ESSAI_MS = 60_000;
 const INTERVALLE_MS = 2 * 60_000;
@@ -53,7 +56,7 @@ async function verifier() {
   if (!actuelle || enCours || !navigator.onLine) return; // serveur de développement ou hors ligne
   enCours = true;
   try {
-    const rep = await fetch(`${import.meta.env.BASE_URL}index.html?v=${Date.now()}`, {
+    const rep = await fetch(`${import.meta.env.BASE_URL}${PAGE}?v=${Date.now()}`, {
       cache: 'no-store',
     });
     if (!rep.ok) return;
@@ -73,7 +76,8 @@ async function verifier() {
   }
 }
 
-export function surveillerMisesAJour() {
+export function surveillerMisesAJour(page = 'index.html') {
+  PAGE = page;
   void verifier();
   const siVisible = () => {
     if (document.visibilityState === 'visible') void verifier();
