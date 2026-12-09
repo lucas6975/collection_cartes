@@ -192,6 +192,122 @@ export function ResultatsSondageBarres({
   );
 }
 
+/** Annonce avant le vote : 1 mois de Team Ulysse, merci à tous, et les vrais chiffres. */
+function Annonce({ onSuite }: { onSuite: () => void }) {
+  const [stats, setStats] = useState<{ joueurs: number; packs: number; complets: number } | null>(
+    null,
+  );
+  useEffect(() => {
+    api
+      .statsTeam()
+      .then(setStats)
+      .catch(() => undefined);
+  }, []);
+  const chiffres = [
+    { v: stats?.joueurs, l: 'collègues dans la Team', e: '🤝' },
+    { v: stats?.packs, l: 'packs ouverts', e: '🎁' },
+    { v: stats?.complets, l: 'albums complets', e: '🏆' },
+  ];
+  return (
+    <div className="text-center text-white">
+      <motion.p
+        initial={{ scale: 0.6, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ type: 'spring', stiffness: 260, damping: 14 }}
+        className="mx-auto inline-flex items-center gap-1.5 rounded-full bg-sun px-3 py-1 text-[12px] font-extrabold tracking-wider text-navy-950 uppercase"
+      >
+        🎉 1 mois de Team Ulysse !
+      </motion.p>
+      <motion.img
+        src={`${BASE}ulysse-accueil.webp`}
+        alt="Ulysse"
+        initial={{ y: 20, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ delay: 0.15 }}
+        className="mx-auto mt-4 h-44 w-44 rounded-full object-cover object-top ring-4 ring-sun/70 shadow-[0_12px_30px_rgba(0,0,0,.45)]"
+      />
+      <h1 className="mt-4 font-display text-[30px] leading-[1.05] font-extrabold">
+        Merci la Team ! 💛
+      </h1>
+      <p className="mt-3 text-[15px] leading-relaxed text-white/85">
+        1 mois après le lancement de l’appli, on vous a vus ouvrir vos packs chaque matin, courir
+        après la carte qui manque, échanger dans les couloirs… Tout le monde s’est pris au
+        jeu&nbsp;! 🔥 Et votre culture sécurité s’est renforcée en vous amusant. Merci&nbsp;!
+      </p>
+      <div className="mt-5 grid grid-cols-3 gap-2">
+        {chiffres.map((c, i) => (
+          <motion.div
+            key={c.l}
+            initial={{ y: 16, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ delay: 0.3 + i * 0.12 }}
+            className="rounded-2xl bg-white/10 px-2 py-3 ring-1 ring-white/15"
+          >
+            <p className="text-[20px]">{c.e}</p>
+            <p className="font-display text-[26px] leading-none font-extrabold text-sun tabular-nums">
+              {c.v ?? '…'}
+            </p>
+            <p className="mt-1 text-[11.5px] leading-tight text-white/75">{c.l}</p>
+          </motion.div>
+        ))}
+      </div>
+      <p className="mt-5 text-[15px] font-semibold text-white/90">
+        Et maintenant… Ulysse a une surprise. C’est vous qui décidez&nbsp;!
+      </p>
+      <button
+        type="button"
+        onClick={onSuite}
+        className="mt-5 h-14 w-full rounded-2xl bg-sun font-display text-[17px] font-extrabold text-navy-950 shadow-[0_10px_24px_rgba(245,197,66,.35)] active:scale-[0.98]"
+      >
+        Découvrir la suite 👉
+      </button>
+    </div>
+  );
+}
+
+/** Teaser de la Saison 2 : le marché des transferts, annoncé sans tout dévoiler. */
+function TeaserMarche() {
+  const prix = [
+    { id: 'consignation', p: 40, rot: -10 },
+    { id: 'ulysse', p: 200, rot: 2 },
+    { id: 'lsr-2-dispositifs', p: 80, rot: 12 },
+  ];
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.5 }}
+      className="relative mt-5 overflow-hidden rounded-3xl p-4 text-white ring-1 ring-sun/40"
+      style={{ background: 'linear-gradient(135deg, rgba(245,197,66,.16), rgba(255,255,255,.04))' }}
+    >
+      <p className="text-[11px] font-extrabold tracking-[0.16em] text-sun uppercase">
+        🔒 Nouveauté Saison 2
+      </p>
+      <p className="mt-1 max-w-[64%] font-display text-[21px] leading-tight font-extrabold">
+        Le Marché des transferts arrive…
+      </p>
+      <p className="mt-1 max-w-[62%] text-[13px] leading-snug text-white/80">
+        Vends tes doublons, achète les cartes qui te manquent, avec une nouvelle monnaie virtuelle.
+      </p>
+      <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-sun px-2.5 py-1 text-[11.5px] font-extrabold text-navy-950">
+        🪙 Les Ulysscoins · bientôt dévoilés
+      </span>
+      <div className="absolute top-10 right-3 flex" aria-hidden>
+        {prix.map((c, i) => (
+          <div key={c.id} className={i ? 'ml-1' : ''} style={{ transform: `rotate(${c.rot}deg)` }}>
+            <div className="blur-[1.5px] saturate-[.6]">
+              <Mini id={c.id} w={38} rot={0} />
+            </div>
+            <span className="relative -mt-2.5 block rounded-full bg-navy-950 px-1 py-0.5 text-center text-[10px] font-extrabold whitespace-nowrap text-sun ring-1 ring-sun/60">
+              {c.p} 🪙
+            </span>
+          </div>
+        ))}
+      </div>
+    </motion.div>
+  );
+}
+
 /** Écran plein du vote, monté une fois dans l'appli (AppShell). */
 export function SondageSaison2() {
   const { identite } = useIdentite();
@@ -203,6 +319,8 @@ export function SondageSaison2() {
   const [erreur, setErreur] = useState<string | null>(null);
   const [pack, setPack] = useState<PackResultat | null>(null);
   const [voteApercu, setVoteApercu] = useState<'saison2' | 'album' | null>(null);
+  // D'abord l'annonce « 1 mois de Team Ulysse », puis le vote.
+  const [annonceVue, setAnnonceVue] = useState(false);
   const jeton = identite?.jeton ?? null;
   const vote = apercu ? voteApercu : (progress.sondageS2?.choix ?? null);
   const { resultats, setResultats } = useResultats(estOuvert && !!vote);
@@ -238,6 +356,7 @@ export function SondageSaison2() {
       /* rien */
     }
     setVoteApercu(null);
+    setAnnonceVue(false);
     changer(false);
   };
 
@@ -271,7 +390,14 @@ export function SondageSaison2() {
       <AnimatePresence>
         {estOuvert && (
           <Fond onFermer={fermer}>
-            {!vote ? (
+            {!vote && !annonceVue ? (
+              <Annonce
+                onSuite={() => {
+                  setAnnonceVue(true);
+                  document.querySelector('[aria-label="Grand vote de la Team"]')?.scrollTo(0, 0);
+                }}
+              />
+            ) : !vote ? (
               <>
                 <div className="flex items-end gap-2">
                   <motion.img
@@ -328,8 +454,8 @@ export function SondageSaison2() {
                       Saison 2, on fonce !
                     </p>
                     <p className="mt-1 max-w-[60%] text-[12.5px] font-semibold text-navy-950/80">
-                      De nouvelles cartes sécurité à partir du vendredi 11 décembre. Ma collection
-                      Saison 1 reste dans mon album.
+                      De nouvelles cartes sécurité très bientôt. Ma collection Saison 1 reste dans
+                      mon album.
                     </p>
                     <span className="mt-2 inline-flex max-w-[64%] items-center gap-1.5 rounded-full bg-navy-950/12 px-2.5 py-1 text-[11.5px] leading-tight font-bold">
                       🏁 Arrivé(e) plus tard ? Tout le monde repart de zéro, à égalité !
@@ -349,6 +475,9 @@ export function SondageSaison2() {
                       Il me manque encore des cartes : je veux décrocher les {cards.length} avant de
                       passer à la suite.
                     </p>
+                    <p className="mt-1 text-[11.5px] text-white/60 italic">
+                      (Bon à savoir : avec la Saison 2, tout le monde repart à zéro, à égalité.)
+                    </p>
                     <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[11.5px] font-bold">
                       📚 Toi : {possedees}/{cards.length}
                       {manque ? ` · il t’en manque ${manque}` : ' · album complet !'}
@@ -360,8 +489,9 @@ export function SondageSaison2() {
                     {erreur}
                   </p>
                 )}
+                <TeaserMarche />
                 <p className="mt-4 text-center text-[11.5px] text-white/60">
-                  Vote ouvert jusqu’à lundi minuit · 1 vote par personne · Résultat annoncé mardi
+                  Vote ouvert jusqu’à jeudi minuit · 1 vote par personne · Résultat annoncé vendredi
                   matin
                 </p>
               </>
@@ -387,7 +517,7 @@ export function SondageSaison2() {
                   <p className="mt-1 text-sm text-white/80">
                     Ulysse compte les bulletins… 🧮
                     <br />
-                    Résultat officiel mardi matin.
+                    Résultat officiel vendredi matin.
                   </p>
                 </div>
                 <div className="mt-6">
@@ -417,6 +547,7 @@ export function SondageSaison2() {
                     </p>
                   )
                 )}
+                <TeaserMarche />
                 <button
                   type="button"
                   onClick={fermer}
@@ -443,7 +574,7 @@ export function SondageSaison2() {
   );
 }
 
-/** Carte de l'accueil : rouvrir le vote, puis suivre les résultats jusqu'à mardi soir. */
+/** Carte de l'accueil : rouvrir le vote, puis suivre les résultats jusqu'à vendredi soir. */
 export function CarteSondage() {
   const { identite, codeAdmin } = useIdentite();
   const { progress } = useGame();
@@ -459,7 +590,7 @@ export function CarteSondage() {
         onClick={() => ouvrirSondage(true)}
         className="w-full rounded-2xl border-2 border-dashed border-[#2563A6] bg-white p-3 text-sm font-bold text-[#1E40AF]"
       >
-        🗳️ Aperçu du sondage Saison 2 (admin) · il s’ouvrira à tous lundi à minuit
+        🗳️ Aperçu du sondage Saison 2 (admin) · il s’ouvrira à tous jeudi à 0 h
       </button>
     ) : null;
   return (
@@ -481,7 +612,7 @@ export function CarteSondage() {
       {aVoter ? (
         <>
           <p className="mt-1 max-w-[68%] text-[13px] text-white/85">
-            Vote avant ce soir minuit : un pack bonus t’attend pour te remercier !
+            Vote avant jeudi minuit : un pack bonus t’attend pour te remercier !
           </p>
           <button
             type="button"
@@ -496,7 +627,7 @@ export function CarteSondage() {
           <ResultatsSondageBarres resultats={resultats} moi={progress.sondageS2?.choix ?? null} />
           <p className="mt-2 text-[11.5px] text-white/70">
             {voteOuvert(now)
-              ? 'Vote ouvert jusqu’à ce soir minuit · résultat officiel mardi matin'
+              ? 'Vote ouvert jusqu’à jeudi minuit · résultat officiel vendredi matin'
               : 'Vote clos · résultat officiel ce matin'}
           </p>
         </div>

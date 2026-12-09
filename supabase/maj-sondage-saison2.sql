@@ -32,7 +32,7 @@ begin
   if p_sondage <> 'saison2-2026' or p_choix not in ('saison2', 'album') then
     raise exception 'Vote invalide' using errcode = '22023';
   end if;
-  if v_paris < timestamp '2026-12-07 00:00' or v_paris >= timestamp '2026-12-08 00:00' then
+  if v_paris < timestamp '2026-12-09 18:00' or v_paris >= timestamp '2026-12-11 00:00' then
     raise exception 'Le vote est fermé' using errcode = '22023';
   end if;
   insert into sondage_votes (sondage, participant_id, choix) values (p_sondage, v_id, p_choix)
@@ -50,3 +50,17 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke execute on function public.sondage_mon_vote(uuid, text) from public;
 grant execute on function public.sondage_mon_vote(uuid, text) to anon, authenticated;
+
+-- Chiffres de la Team (anonymes) pour l'annonce « 1 mois de Team Ulysse ».
+create or replace function public.stats_team()
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'joueurs', (select count(*) from participants),
+    'packs', (select coalesce(sum(jsonb_array_length(packs)), 0) from packs_suivi
+              where jsonb_typeof(packs) = 'array' and not coalesce(hors_classement, false)),
+    'complets', (select count(*) from packs_suivi
+                 where cartes >= 36 and not coalesce(hors_classement, false))
+  );
+$$;
+revoke execute on function public.stats_team() from public;
+grant execute on function public.stats_team() to anon, authenticated;

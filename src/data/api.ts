@@ -277,6 +277,7 @@ export const api = {
       p_sondage: sondage,
       p_choix: choix,
     }),
+  statsTeam: () => rpc<{ joueurs: number; packs: number; complets: number }>('stats_team', {}),
   sondageResultats: (sondage: string) =>
     rpc<ResultatsSondage>('sondage_resultats', { p_sondage: sondage }),
   sondageMonVote: (jeton: string, sondage: string) =>
