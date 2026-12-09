@@ -27,7 +27,6 @@ import { Home } from './pages/Home';
 import { Menu } from './pages/Menu';
 import { Securite } from './pages/Securite';
 import { Remontees } from './pages/Remontees';
-import { PosteGarde } from './pages/PosteGarde';
 import { Rassemblement } from './pages/Rassemblement';
 import { Portail } from './pages/Portail';
 import { EpsRecues } from './pages/EpsRecues';
@@ -78,7 +77,11 @@ export function App() {
   // QR du point de rassemblement : page ouverte à tous, sans inscription ni installation.
   if (rassemblement) return <Rassemblement />;
   // QR du poste de garde : suivi des accueils sécurité, sans inscription ni installation.
-  if (posteGarde) return <PosteGarde />;
+  // Il a sa propre page (poste-garde/), épinglable à part sans ouvrir l'appli Team Ulysse.
+  if (posteGarde) {
+    location.replace(`${import.meta.env.BASE_URL}poste-garde/${location.hash}`);
+    return null;
+  }
 
   // Lien d'échange ouvert dans le navigateur : l'échange se fait dans l'appli installée.
   if (navigateur && codeEchangeNavigateur) {
