@@ -323,8 +323,8 @@ export const JOURS: JourAvent[] = [
         consigne: 'Trouve le mot avant de perdre tous tes casques !',
         mots: [
           {
-            mot: 'LOTOTO',
-            indice: 'Le cadenas que l’on pose pour consigner une machine (LSR n°3)',
+            mot: 'CONSIGNATION',
+            indice: 'Machine mise hors énergie et cadenas posé avant d’intervenir',
           },
           { mot: 'PERMIS DE FEU', indice: 'Document signé avant des travaux par point chaud' },
           { mot: 'DEFIBRILLATEUR', indice: 'À IMECA, tous les salariés peuvent l’utiliser' },
