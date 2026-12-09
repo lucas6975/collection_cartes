@@ -673,6 +673,8 @@ export const api = {
       p_score_total: p.scoreTotal ?? null,
     }),
   posteGardeListe: (cle: string) => rpc<AccueilEnDirect[]>('poste_garde_liste', { p_cle: cle }),
+  posteGardeSupprimer: (cle: string, id: string) =>
+    rpc<null>('poste_garde_supprimer', { p_cle: cle, p_id: id }),
 };
 
 export type StatutAccueil = 'en_cours' | 'quiz' | 'reussi' | 'echoue';

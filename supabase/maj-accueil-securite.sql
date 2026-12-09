@@ -86,3 +86,15 @@ begin
 end $$;
 revoke execute on function public.poste_garde_liste(text) from public;
 grant execute on function public.poste_garde_liste(text) to anon, authenticated;
+
+-- Le poste de garde peut retirer une personne de la liste (ex. : tests).
+create or replace function public.poste_garde_supprimer(p_cle text, p_id uuid)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if p_cle is null or not exists (select 1 from accueil_config where cle = p_cle) then
+    raise exception 'acces refuse';
+  end if;
+  delete from accueil_sessions where id = p_id;
+end $$;
+revoke execute on function public.poste_garde_supprimer(text, uuid) from public;
+grant execute on function public.poste_garde_supprimer(text, uuid) to anon, authenticated;

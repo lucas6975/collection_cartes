@@ -1,6 +1,18 @@
 // Page du poste de garde, ouverte par un QR code (clé secrète dans le lien, gardée ensuite sur
-// l'appareil) : qui fait son accueil sécurité aujourd'hui, en direct. Une seule page, gros
-// chiffres et couleurs, rien d'autre à toucher.
+// l'appareil) : qui fait son accueil sécurité aujourd'hui, en direct. Interface claire et
+// sobre : une liste, un statut par personne, rien d'autre à comprendre.
+import {
+  BookOpen,
+  Check,
+  ChevronDown,
+  ClipboardList,
+  HardHat,
+  Trash2,
+  Truck,
+  UserRound,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { cx } from '../components/ui/primitives';
@@ -12,36 +24,30 @@ const RAFRAICHIR = 4000;
 
 const LIVRET: Record<
   AccueilEnDirect['livret'],
-  { nom: string; emoji: string; couleur: string; image: string; position: string }
+  { nom: string; icone: LucideIcon; couleur: string; fond: string }
 > = {
-  intervenants: {
-    nom: 'Intervenant',
-    emoji: '🛠️',
-    couleur: '#EA580C',
-    image: 'carte-intervenants.webp',
-    position: '40% 30%',
-  },
-  visiteurs: {
-    nom: 'Visiteur',
-    emoji: '👋',
-    couleur: '#2563EB',
-    image: 'carte-visiteurs.webp',
-    position: '30% 25%',
-  },
-  transporteurs: {
-    nom: 'Transporteur',
-    emoji: '🚛',
-    couleur: '#059669',
-    image: 'carte-transporteurs.webp',
-    position: '50% 35%',
-  },
+  intervenants: { nom: 'Intervenant', icone: HardHat, couleur: '#C2410C', fond: '#FFF1E7' },
+  visiteurs: { nom: 'Visiteur', icone: UserRound, couleur: '#1D4ED8', fond: '#EAF1FF' },
+  transporteurs: { nom: 'Transporteur', icone: Truck, couleur: '#047857', fond: '#E6F6EF' },
 };
 
 const STATUT = {
-  en_cours: { label: 'Lit le livret', emoji: '📖', couleur: '#3B82F6', fond: '#DBEAFE' },
-  quiz: { label: 'Au quiz', emoji: '📝', couleur: '#F59E0B', fond: '#FEF3C7' },
-  reussi: { label: 'VALIDÉ', emoji: '✅', couleur: '#16A34A', fond: '#DCFCE7' },
-  echoue: { label: 'À REFAIRE', emoji: '❌', couleur: '#DC2626', fond: '#FEE2E2' },
+  en_cours: {
+    label: 'Lit le livret',
+    court: 'En cours',
+    icone: BookOpen,
+    couleur: '#2563EB',
+    fond: '#EAF1FF',
+  },
+  quiz: {
+    label: 'Au quiz',
+    court: 'Au quiz',
+    icone: ClipboardList,
+    couleur: '#B45309',
+    fond: '#FEF3C7',
+  },
+  reussi: { label: 'Validé', court: 'Validés', icone: Check, couleur: '#0F9F8F', fond: '#E3F7F4' },
+  echoue: { label: 'À refaire', court: 'À refaire', icone: X, couleur: '#DC2626', fond: '#FDECEC' },
 } as const;
 
 function lireCle(): string | null {
@@ -69,7 +75,10 @@ export function PosteGarde() {
   const [horsLigne, setHorsLigne] = useState(false);
   const [maintenant, setMaintenant] = useState(() => new Date());
   const [arrivee, setArrivee] = useState<AccueilEnDirect | null>(null);
+  const [menu, setMenu] = useState<string | null>(null);
   const connus = useRef<Set<string> | null>(null);
+  // Personnes supprimées : elles ne réapparaissent pas si un rafraîchissement croise la suppression.
+  const supprimes = useRef(new Set<string>());
 
   useEffect(() => {
     if (!cle) return;
@@ -77,9 +86,9 @@ export function PosteGarde() {
     const charger = async () => {
       if (document.hidden) return;
       try {
-        const l = await api.posteGardeListe(cle);
+        const l = (await api.posteGardeListe(cle)).filter((p) => !supprimes.current.has(p.id));
         if (fini) return;
-        // Nouvelle personne : grand bandeau d'arrivée.
+        // Nouvelle personne : bandeau d'arrivée.
         if (connus.current) {
           const nouveau = l.find((p) => !connus.current!.has(p.id));
           if (nouveau) setArrivee(nouveau);
@@ -109,13 +118,26 @@ export function PosteGarde() {
     return () => clearTimeout(t);
   }, [arrivee]);
 
+  const supprimer = async (p: AccueilEnDirect) => {
+    if (!cle) return;
+    supprimes.current.add(p.id);
+    setMenu(null);
+    setListe((l) => l?.filter((x) => x.id !== p.id) ?? l);
+    try {
+      await api.posteGardeSupprimer(cle, p.id);
+    } catch {
+      // Échec : la personne réapparaît au prochain rafraîchissement.
+      supprimes.current.delete(p.id);
+    }
+  };
+
   if (!cle || refuse)
     return (
-      <div className="grid min-h-dvh place-items-center bg-[#1E1B4B] p-6 text-center text-white">
+      <div className="grid min-h-dvh place-items-center bg-[#F3F5F9] p-6 text-center text-[#1E293B]">
         <div>
-          <img src={`${BASE}mascotte.webp`} alt="" className="mx-auto h-48 w-auto" />
-          <p className="mt-4 font-display text-[28px] font-extrabold">Poste de garde</p>
-          <p className="mt-2 text-[17px] text-white/75">
+          <img src={`${BASE}mascotte.webp`} alt="" className="mx-auto h-40 w-auto" />
+          <p className="mt-4 font-display text-[24px] font-extrabold">Poste de garde</p>
+          <p className="mt-2 text-[16px] text-[#64748B]">
             Scannez le QR code du poste de garde pour ouvrir cette page.
           </p>
         </div>
@@ -129,115 +151,139 @@ export function PosteGarde() {
   const compte = (s: keyof typeof STATUT) => (liste ?? []).filter((p) => p.statut === s).length;
 
   return (
-    <div className="min-h-dvh bg-[radial-gradient(circle_at_15%_0%,#4F46E5_0%,#1E1B4B_45%,#0F0A2E_100%)] pb-10 text-white">
-      {/* Bandeau : titre, direct, heure, Ulysse au camion. */}
-      <header className="relative overflow-hidden">
-        <img
-          src={`${BASE}accueil-securite/carte-garde.webp`}
-          alt=""
-          className="as-zoom absolute inset-y-0 right-0 h-full w-[70%] object-cover opacity-90"
-          style={{
-            maskImage: 'linear-gradient(90deg, transparent 0%, #000 45%)',
-            WebkitMaskImage: 'linear-gradient(90deg, transparent 0%, #000 45%)',
-          }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#1E1B4B] via-[#1E1B4B]/80 to-transparent" />
-        <div className="relative mx-auto flex max-w-7xl flex-col gap-2 px-5 pt-[max(20px,env(safe-area-inset-top))] pb-6 sm:px-8 sm:pt-10 sm:pb-16">
+    <div className="min-h-dvh bg-[#F3F5F9] pb-10 text-[#1E293B]" onClick={() => setMenu(null)}>
+      {/* Barre du haut. */}
+      <header className="border-b border-[#E2E8F0] bg-white">
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 pt-[max(12px,env(safe-area-inset-top))] pb-3 sm:px-6">
+          <img
+            src={`${BASE}ulysse-avatar.webp`}
+            alt=""
+            className="size-10 shrink-0 rounded-full bg-[#EAF1FF] object-cover ring-1 ring-[#E2E8F0]"
+          />
+          <div className="min-w-0 flex-1">
+            <h1 className="font-display text-[18px] leading-tight font-extrabold sm:text-[20px]">
+              Accueils sécurité
+            </h1>
+            <p className="truncate text-[13px] text-[#64748B] first-letter:uppercase">
+              {maintenant.toLocaleDateString('fr-FR', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+              })}{' '}
+              · <span className="tabular-nums">{maintenant.toLocaleTimeString('fr-FR')}</span>
+            </p>
+          </div>
           <span
             className={cx(
-              'inline-flex w-fit items-center gap-2 rounded-full px-3 py-1 text-[13px] font-black tracking-wider',
-              horsLigne ? 'bg-[#DC2626]' : 'bg-[#16A34A]',
+              'inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-bold',
+              horsLigne ? 'bg-[#FDECEC] text-[#DC2626]' : 'bg-[#E3F7F4] text-[#0F9F8F]',
             )}
           >
-            <span className="relative flex size-2.5">
+            <span className="relative flex size-2">
               {!horsLigne && (
-                <span className="absolute inset-0 animate-ping rounded-full bg-white" />
+                <span className="absolute inset-0 animate-ping rounded-full bg-current opacity-60" />
               )}
-              <span className="relative size-2.5 rounded-full bg-white" />
+              <span className="relative size-2 rounded-full bg-current" />
             </span>
-            {horsLigne ? 'CONNEXION PERDUE' : 'EN DIRECT'}
+            {horsLigne ? 'Hors ligne' : 'En direct'}
           </span>
-          <h1 className="font-display text-[30px] leading-none font-black tracking-tight sm:text-[44px]">
-            Accueils sécurité
-          </h1>
-          <p className="text-[16px] font-semibold text-white/80 sm:text-[19px]">
-            {maintenant.toLocaleDateString('fr-FR', {
-              weekday: 'long',
-              day: 'numeric',
-              month: 'long',
-            })}{' '}
-            ·{' '}
-            <b className="font-display text-white tabular-nums">
-              {maintenant.toLocaleTimeString('fr-FR')}
-            </b>
-          </p>
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 sm:px-8">
-        {/* Les 4 compteurs. */}
+      <main className="mx-auto max-w-6xl px-4 pt-5 sm:px-6">
+        {/* Compteurs. */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {(Object.keys(STATUT) as (keyof typeof STATUT)[]).map((s, i) => (
-            <motion.div
-              key={s}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.07 }}
-              className="rounded-3xl p-4 shadow-lg"
-              style={{ background: STATUT[s].couleur }}
-            >
-              <motion.p
-                key={compte(s)}
-                initial={{ scale: 1.5 }}
-                animate={{ scale: 1 }}
-                className="font-display text-[44px] leading-none font-black tabular-nums sm:text-[56px]"
+          {(Object.keys(STATUT) as (keyof typeof STATUT)[]).map((s) => {
+            const S = STATUT[s];
+            return (
+              <div
+                key={s}
+                className="flex items-center gap-3 rounded-xl border border-[#E2E8F0] bg-white px-4 py-3"
               >
-                {compte(s)}
-              </motion.p>
-              <p className="mt-1 text-[15px] font-extrabold">
-                {STATUT[s].emoji} {s === 'reussi' ? 'Validés' : STATUT[s].label}
-              </p>
-            </motion.div>
-          ))}
+                <span
+                  className="grid size-9 shrink-0 place-items-center rounded-full"
+                  style={{ background: S.fond, color: S.couleur }}
+                >
+                  <S.icone size={18} strokeWidth={2.5} />
+                </span>
+                <div>
+                  <motion.p
+                    key={compte(s)}
+                    initial={{ scale: 1.3 }}
+                    animate={{ scale: 1 }}
+                    className="font-display text-[24px] leading-none font-extrabold tabular-nums"
+                  >
+                    {compte(s)}
+                  </motion.p>
+                  <p className="text-[13px] text-[#64748B]">{S.court}</p>
+                </div>
+              </div>
+            );
+          })}
         </div>
 
-        {liste === null ? (
-          <p className="mt-16 text-center text-[18px] text-white/60">Chargement…</p>
-        ) : tri.length === 0 ? (
-          <div className="mt-10 flex flex-col items-center text-center">
-            <img src={`${BASE}mascotte.webp`} alt="" className="as-ulysse h-44 w-auto" />
-            <p className="mt-3 font-display text-[24px] font-extrabold">Personne pour l’instant</p>
-            <p className="text-[16px] text-white/65">
-              Les arrivées apparaîtront ici toutes seules.
-            </p>
+        {/* Liste du jour. */}
+        <section className="mt-5 rounded-xl border border-[#E2E8F0] bg-white">
+          <div className="flex items-center justify-between border-b border-[#E2E8F0] px-4 py-3">
+            <h2 className="text-[15px] font-bold">Aujourd’hui</h2>
+            <span className="text-[13px] text-[#64748B]">
+              {tri.length} personne{tri.length > 1 ? 's' : ''}
+            </span>
           </div>
-        ) : (
-          <motion.div layout className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            <AnimatePresence>
-              {tri.map((p) => (
-                <CartePersonne key={p.id} p={p} maintenant={maintenant} />
-              ))}
-            </AnimatePresence>
-          </motion.div>
-        )}
+          {/* En-têtes (ordinateur). */}
+          <div className="hidden grid-cols-[minmax(0,2.2fr)_1.1fr_1fr_.7fr_1.3fr_1.2fr_40px] gap-3 bg-[#2563EB] px-4 py-2 text-[12px] font-semibold text-white md:grid">
+            <span>Personne</span>
+            <span>Type</span>
+            <span>Plaque</span>
+            <span>Arrivée</span>
+            <span>Avancement</span>
+            <span>Statut</span>
+            <span />
+          </div>
+
+          {liste === null ? (
+            <p className="px-4 py-10 text-center text-[15px] text-[#64748B]">Chargement…</p>
+          ) : tri.length === 0 ? (
+            <div className="flex flex-col items-center px-4 py-10 text-center">
+              <img src={`${BASE}mascotte.webp`} alt="" className="h-28 w-auto opacity-90" />
+              <p className="mt-3 text-[16px] font-bold">Personne pour l’instant</p>
+              <p className="text-[14px] text-[#64748B]">
+                Les arrivées apparaîtront ici toutes seules.
+              </p>
+            </div>
+          ) : (
+            <ul>
+              <AnimatePresence initial={false}>
+                {tri.map((p) => (
+                  <Ligne
+                    key={p.id}
+                    p={p}
+                    maintenant={maintenant}
+                    ouvert={menu === p.id}
+                    onMenu={() => setMenu((m) => (m === p.id ? null : p.id))}
+                    onSupprimer={() => supprimer(p)}
+                  />
+                ))}
+              </AnimatePresence>
+            </ul>
+          )}
+        </section>
       </main>
 
       {/* Nouvelle arrivée. */}
       <AnimatePresence>
         {arrivee && (
           <motion.div
-            initial={{ y: 120, opacity: 0 }}
+            initial={{ y: 80, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 120, opacity: 0 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 22 }}
-            className="fixed inset-x-4 bottom-[max(16px,env(safe-area-inset-bottom))] z-10 mx-auto flex max-w-xl items-center gap-4 rounded-3xl bg-sun p-4 text-navy-950 shadow-2xl"
+            exit={{ y: 80, opacity: 0 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 24 }}
+            className="fixed inset-x-4 bottom-[max(16px,env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-md items-center gap-3 rounded-xl border border-[#E2E8F0] bg-white p-3 shadow-xl"
           >
-            <span className="text-[40px]">{LIVRET[arrivee.livret].emoji}</span>
-            <span>
-              <b className="block font-display text-[20px] leading-tight font-black">
-                Nouvelle arrivée !
-              </b>
-              <span className="text-[16px] font-bold">
+            <Pastille livret={arrivee.livret} />
+            <span className="min-w-0">
+              <b className="block text-[14px] text-[#2563EB]">Nouvelle arrivée</b>
+              <span className="block truncate text-[15px] font-semibold">
                 {arrivee.prenom} {arrivee.nom} · {arrivee.societe}
               </span>
             </span>
@@ -248,127 +294,226 @@ export function PosteGarde() {
   );
 }
 
-function Anneau({ valeur, couleur, emoji }: { valeur: number; couleur: string; emoji?: string }) {
-  const r = 40;
-  const tour = 2 * Math.PI * r;
+function Pastille({ livret }: { livret: AccueilEnDirect['livret'] }) {
+  const l = LIVRET[livret];
   return (
-    <div className="relative size-[96px] shrink-0">
-      <svg viewBox="0 0 100 100" className="size-full -rotate-90">
-        <circle cx="50" cy="50" r={r} fill="none" stroke="#E2E8F0" strokeWidth="11" />
-        <motion.circle
-          cx="50"
-          cy="50"
-          r={r}
-          fill="none"
-          stroke={couleur}
-          strokeWidth="11"
-          strokeLinecap="round"
-          strokeDasharray={tour}
-          initial={{ strokeDashoffset: tour }}
-          animate={{ strokeDashoffset: tour * (1 - valeur / 100) }}
-          transition={{ duration: 0.9, ease: 'easeOut' }}
-        />
-      </svg>
-      <span
-        className={cx(
-          'absolute inset-0 grid place-items-center font-display font-black tabular-nums',
-          emoji ? 'text-[38px]' : 'text-[22px]',
-        )}
-        style={{ color: couleur }}
-      >
-        {emoji ?? `${valeur}%`}
-      </span>
-    </div>
+    <span
+      className="grid size-10 shrink-0 place-items-center rounded-full"
+      style={{ background: l.fond, color: l.couleur }}
+      title={l.nom}
+    >
+      <l.icone size={20} strokeWidth={2.2} />
+    </span>
   );
 }
 
-function CartePersonne({ p, maintenant }: { p: AccueilEnDirect; maintenant: Date }) {
+function Plaque({ plaque }: { plaque: string }) {
+  return (
+    <span className="inline-flex overflow-hidden rounded border border-[#94A3B8] font-mono text-[13px] font-bold tracking-wider">
+      <span className="w-1.5 bg-[#1D4ED8]" />
+      <span className="px-1.5">{plaque}</span>
+    </span>
+  );
+}
+
+function Statut({ p }: { p: AccueilEnDirect }) {
+  const s = STATUT[p.statut];
+  const fini = p.statut === 'reussi' || p.statut === 'echoue';
+  return (
+    <span
+      className={cx(
+        'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[13px] font-bold whitespace-nowrap',
+        p.statut === 'quiz' && 'animate-pulse',
+      )}
+      style={{ background: s.fond, color: s.couleur }}
+    >
+      <s.icone size={15} strokeWidth={3} />
+      {s.label}
+      {fini && p.score !== null && (
+        <span className="font-semibold tabular-nums opacity-80">
+          · {p.score}/{p.score_total}
+        </span>
+      )}
+    </span>
+  );
+}
+
+function Ligne({
+  p,
+  maintenant,
+  ouvert,
+  onMenu,
+  onSupprimer,
+}: {
+  p: AccueilEnDirect;
+  maintenant: Date;
+  ouvert: boolean;
+  onMenu: () => void;
+  onSupprimer: () => void;
+}) {
   const l = LIVRET[p.livret];
   const s = STATUT[p.statut];
   const fini = p.statut === 'reussi' || p.statut === 'echoue';
   const inactif = !fini && maintenant.getTime() - new Date(p.maj).getTime() > 15 * 60 * 1000;
-  return (
-    <motion.article
-      layout
-      initial={{ opacity: 0, scale: 0.8, y: 30 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.8 }}
-      transition={{ type: 'spring', stiffness: 260, damping: 22 }}
-      className={cx(
-        'relative overflow-hidden rounded-[28px] bg-white text-navy-950 shadow-xl',
-        p.statut === 'reussi' && 'ring-4 ring-[#22C55E]',
-        p.statut === 'echoue' && 'ring-4 ring-[#EF4444]',
-      )}
-    >
-      {/* Bandeau illustré du livret. */}
-      <div className="relative flex h-[72px] items-end gap-2 overflow-hidden px-4 pb-2 text-[15px] font-extrabold text-white">
-        <img
-          src={`${BASE}accueil-securite/${l.image}`}
-          alt=""
-          className="absolute inset-0 size-full object-cover"
-          style={{ objectPosition: l.position }}
+  const [confirmer, setConfirmer] = useState(false);
+  const consigne =
+    p.statut === 'reussi'
+      ? { t: 'Peut entrer', c: '#0F9F8F' }
+      : p.statut === 'echoue'
+        ? { t: 'Ne pas laisser entrer', c: '#DC2626' }
+        : null;
+
+  const progression = (
+    <div className="flex items-center gap-2">
+      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#E2E8F0]">
+        <motion.div
+          className="h-full rounded-full"
+          style={{ background: s.couleur }}
+          initial={false}
+          animate={{ width: `${fini ? 100 : p.progression}%` }}
+          transition={{ duration: 0.6 }}
         />
-        <span
-          className="absolute inset-0"
-          style={{
-            background: `linear-gradient(90deg, ${l.couleur} 0%, ${l.couleur}CC 40%, ${l.couleur}33 100%)`,
-          }}
-        />
-        <span className="relative text-[20px]">{l.emoji}</span>
-        <span className="relative drop-shadow">{l.nom}</span>
-        <span className="relative ml-auto rounded-full bg-black/35 px-2.5 py-0.5 text-[13px] font-bold">
-          Arrivé à {heure(p.debut)}
-        </span>
       </div>
-      <div className="flex items-center gap-4 p-4">
-        <Anneau valeur={p.progression} couleur={s.couleur} emoji={fini ? s.emoji : undefined} />
-        <div className="min-w-0 flex-1">
-          <p className="line-clamp-2 font-display text-[23px] leading-tight font-black break-words">
-            {p.prenom} {p.nom}
-          </p>
-          <p className="truncate text-[16px] font-bold text-navy-950/65">{p.societe}</p>
-          {p.plaque && (
-            <span className="mt-1.5 inline-flex overflow-hidden rounded-md border-2 border-navy-950 font-mono text-[17px] font-black tracking-[.1em]">
-              <span className="w-2.5 bg-[#003399]" />
-              <span className="px-2">{p.plaque}</span>
-              <span className="w-2.5 bg-[#003399]" />
+      <span className="w-9 text-right text-[12px] text-[#64748B] tabular-nums">
+        {fini ? 100 : p.progression}%
+      </span>
+    </div>
+  );
+
+  const action = (
+    <div className="relative" onClick={(e) => e.stopPropagation()}>
+      <button
+        type="button"
+        aria-label="Actions"
+        onClick={() => {
+          setConfirmer(false);
+          onMenu();
+        }}
+        className={cx(
+          'grid size-8 place-items-center rounded-lg text-[#64748B] transition-colors hover:bg-[#F1F5F9]',
+          ouvert && 'bg-[#F1F5F9] text-[#1E293B]',
+        )}
+      >
+        <ChevronDown size={18} className={cx('transition-transform', ouvert && 'rotate-180')} />
+      </button>
+      <AnimatePresence>
+        {ouvert && (
+          <motion.div
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            className="absolute top-9 right-0 z-10 w-56 rounded-xl border border-[#E2E8F0] bg-white p-1.5 shadow-lg"
+          >
+            {confirmer ? (
+              <div className="p-1.5">
+                <p className="text-[13px] font-semibold">
+                  Supprimer {p.prenom} {p.nom} de la liste ?
+                </p>
+                <div className="mt-2 flex gap-1.5">
+                  <button
+                    type="button"
+                    onClick={onSupprimer}
+                    className="flex-1 rounded-lg bg-[#DC2626] py-1.5 text-[13px] font-bold text-white"
+                  >
+                    Supprimer
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onMenu}
+                    className="flex-1 rounded-lg bg-[#F1F5F9] py-1.5 text-[13px] font-bold"
+                  >
+                    Annuler
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmer(true)}
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[14px] font-semibold text-[#DC2626] hover:bg-[#FDECEC]"
+              >
+                <Trash2 size={16} /> Supprimer de la liste
+              </button>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+
+  return (
+    <motion.li
+      layout
+      initial={{ opacity: 0, backgroundColor: '#EAF1FF' }}
+      animate={{ opacity: 1, backgroundColor: '#FFFFFF' }}
+      exit={{ opacity: 0, height: 0 }}
+      transition={{ duration: 0.4 }}
+      className={cx('border-b border-[#EEF2F6] last:border-0', ouvert && 'relative z-10')}
+    >
+      {/* Ordinateur : une ligne de tableau. */}
+      <div className="hidden grid-cols-[minmax(0,2.2fr)_1.1fr_1fr_.7fr_1.3fr_1.2fr_40px] items-center gap-3 px-4 py-2.5 md:grid">
+        <div className="flex min-w-0 items-center gap-3">
+          <Pastille livret={p.livret} />
+          <div className="min-w-0">
+            <p className="truncate text-[15px] font-bold">
+              {p.prenom} {p.nom}
+            </p>
+            <p className="truncate text-[13px] text-[#64748B]">{p.societe}</p>
+          </div>
+        </div>
+        <span className="text-[14px] font-semibold" style={{ color: l.couleur }}>
+          {l.nom}
+        </span>
+        <span>
+          {p.plaque ? <Plaque plaque={p.plaque} /> : <span className="text-[#CBD5E1]">—</span>}
+        </span>
+        <span className="text-[14px] text-[#475569] tabular-nums">{heure(p.debut)}</span>
+        <div>
+          {progression}
+          {inactif && (
+            <p className="mt-0.5 text-[11px] text-[#94A3B8]">Rien depuis {heure(p.maj)}</p>
+          )}
+          {!fini && !inactif && p.chapitre && (
+            <p className="mt-0.5 truncate text-[11px] text-[#94A3B8]">{p.chapitre}</p>
+          )}
+        </div>
+        <div>
+          <Statut p={p} />
+          {consigne && (
+            <p className="mt-0.5 text-[12px] font-semibold" style={{ color: consigne.c }}>
+              {consigne.t}
+            </p>
+          )}
+        </div>
+        {action}
+      </div>
+
+      {/* Téléphone : une carte compacte. */}
+      <div className="px-4 py-3 md:hidden">
+        <div className="flex items-center gap-3">
+          <Pastille livret={p.livret} />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[15px] font-bold">
+              {p.prenom} {p.nom}
+            </p>
+            <p className="truncate text-[13px] text-[#64748B]">
+              {p.societe} · {l.nom}
+            </p>
+          </div>
+          {action}
+        </div>
+        <div className="mt-2 flex flex-wrap items-center gap-2 pl-[52px]">
+          <Statut p={p} />
+          {p.plaque && <Plaque plaque={p.plaque} />}
+          <span className="text-[12px] text-[#64748B] tabular-nums">{heure(p.debut)}</span>
+          {consigne && (
+            <span className="text-[12px] font-semibold" style={{ color: consigne.c }}>
+              {consigne.t}
             </span>
           )}
         </div>
+        {!fini && <div className="mt-2 pl-[52px]">{progression}</div>}
       </div>
-      <div
-        className={cx(
-          'mx-4 mb-4 flex items-center gap-2 rounded-2xl px-4 py-2.5 font-display text-[18px] font-black',
-          p.statut === 'quiz' && 'animate-pulse',
-        )}
-        style={{ background: s.fond, color: s.couleur }}
-      >
-        <span className="text-[22px]">{s.emoji}</span>
-        {s.label}
-        {fini && p.score !== null && (
-          <span className="ml-auto tabular-nums">
-            {p.score}/{p.score_total}
-          </span>
-        )}
-        {p.statut === 'en_cours' && p.chapitre && (
-          <span className="ml-auto truncate text-[14px] font-bold opacity-80">{p.chapitre}</span>
-        )}
-      </div>
-      {inactif && (
-        <p className="-mt-2 mb-3 px-4 text-[13px] font-bold text-navy-950/50">
-          ⏸ Rien depuis {heure(p.maj)}
-        </p>
-      )}
-      {p.statut === 'reussi' && (
-        <p className="-mt-2 mb-4 px-4 text-[15px] font-extrabold text-[#16A34A]">
-          👉 Peut entrer sur le site
-        </p>
-      )}
-      {p.statut === 'echoue' && (
-        <p className="-mt-2 mb-4 px-4 text-[15px] font-extrabold text-[#DC2626]">
-          ✋ Ne pas laisser entrer : quiz à refaire
-        </p>
-      )}
-    </motion.article>
+    </motion.li>
   );
 }
