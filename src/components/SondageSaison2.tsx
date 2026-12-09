@@ -18,6 +18,7 @@ import {
   sondageVisible,
   voteOuvert,
 } from '../domain/sondage';
+import { PackArt } from './cards/Pack';
 import { PackOpening } from './cards/PackOpening';
 import { CardFace } from './cards/GameCard';
 
@@ -219,23 +220,28 @@ function Annonce({ onSuite }: { onSuite: () => void }) {
       v: stats?.packs,
       l: 'packs ouverts',
       visuel: (
-        <img
-          src={`${BASE}cartes-scene.webp`}
-          alt=""
-          className="size-full object-cover object-[50%_70%]"
-        />
+        <div className="flex size-full items-center justify-center">
+          {/* Le vrai pack de l'appli (paquet cadeau pendant les fêtes), réduit. */}
+          <div style={{ width: 54, height: (54 * 7) / 5 }} className="-rotate-6">
+            <div
+              style={{ width: 260, transform: `scale(${54 / 260})`, transformOrigin: 'top left' }}
+            >
+              <PackArt />
+            </div>
+          </div>
+        </div>
       ),
     },
     {
       v: stats?.cartes,
       l: 'cartes sécurité découvertes',
       visuel: (
-        <div className="flex size-full items-center justify-center bg-gradient-to-br from-[#2563A6] to-[#0B2347] pt-1">
-          <Mini id="consignation" w={30} rot={-12} />
-          <div className="-mx-2.5 -translate-y-1">
-            <Mini id="ulysse" w={34} rot={0} />
+        <div className="flex size-full items-center justify-center">
+          <Mini id="extincteur-co2" w={40} rot={-14} />
+          <div className="relative z-10 -mx-4 -translate-y-1">
+            <Mini id="ulysse" w={46} rot={0} />
           </div>
-          <Mini id="lsr-2-dispositifs" w={30} rot={12} />
+          <Mini id="casque" w={40} rot={14} />
         </div>
       ),
     },
@@ -275,7 +281,7 @@ function Annonce({ onSuite }: { onSuite: () => void }) {
             transition={{ delay: 0.3 + i * 0.12 }}
             className="overflow-hidden rounded-2xl bg-white/10 pb-3 ring-1 ring-white/15"
           >
-            <div className="h-[68px] overflow-hidden">{c.visuel}</div>
+            <div className="h-[84px] overflow-hidden">{c.visuel}</div>
             <p className="mt-2 font-display text-[24px] leading-none font-extrabold text-sun tabular-nums">
               {c.v?.toLocaleString('fr-FR') ?? '…'}
             </p>
