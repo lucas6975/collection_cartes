@@ -69,7 +69,7 @@ const heure = (iso: string) =>
   new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 
 export function PosteGarde() {
-  const [cle] = useState(lireCle);
+  const [cle, setCle] = useState(lireCle);
   const [liste, setListe] = useState<AccueilEnDirect[] | null>(null);
   const [refuse, setRefuse] = useState(false);
   const [horsLigne, setHorsLigne] = useState(false);
@@ -133,15 +133,19 @@ export function PosteGarde() {
 
   if (!cle || refuse)
     return (
-      <div className="grid min-h-dvh place-items-center bg-[#F3F5F9] p-6 text-center text-[#1E293B]">
-        <div>
-          <img src={`${BASE}mascotte.webp`} alt="" className="mx-auto h-40 w-auto" />
-          <p className="mt-4 font-display text-[24px] font-extrabold">Poste de garde</p>
-          <p className="mt-2 text-[16px] text-[#64748B]">
-            Scannez le QR code du poste de garde pour ouvrir cette page.
-          </p>
-        </div>
-      </div>
+      <Verrou
+        erreur={refuse}
+        onCle={(c) => {
+          try {
+            localStorage.setItem(CLE, c);
+          } catch {
+            // Stockage indisponible : la clé vaut pour cette ouverture.
+          }
+          setRefuse(false);
+          setListe(null);
+          setCle(c);
+        }}
+      />
     );
 
   const tri = [...(liste ?? [])].sort((a, b) => {
@@ -290,6 +294,58 @@ export function PosteGarde() {
           </motion.div>
         )}
       </AnimatePresence>
+    </div>
+  );
+}
+
+/** Écran sans clé : on colle le lien (ou le code) une fois, il est retenu sur l'appareil.
+ * Utile sur iPhone, où l'icône de l'écran d'accueil ne partage pas la mémoire de Safari. */
+function Verrou({ erreur, onCle }: { erreur: boolean; onCle: (cle: string) => void }) {
+  const [texte, setTexte] = useState('');
+  const valider = () => {
+    const t = texte.trim();
+    const c = /cle=([A-Za-z0-9-]+)/.exec(t)?.[1] ?? (/^[A-Za-z0-9-]{16,}$/.test(t) ? t : null);
+    if (c) onCle(c);
+  };
+  return (
+    <div className="grid min-h-dvh place-items-center bg-[#F3F5F9] p-6 text-center text-[#1E293B]">
+      <div className="w-full max-w-sm">
+        <img src={`${BASE}mascotte.webp`} alt="" className="mx-auto h-36 w-auto" />
+        <p className="mt-4 font-display text-[24px] font-extrabold">Poste de garde</p>
+        <p className="mt-2 text-[15px] text-[#64748B]">
+          Scannez le QR code du poste de garde, ou collez ici le lien d’accès.
+        </p>
+        <form
+          className="mt-5 flex flex-col gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            valider();
+          }}
+        >
+          <input
+            value={texte}
+            onChange={(e) => setTexte(e.target.value)}
+            placeholder="Lien ou code d’accès"
+            aria-label="Lien ou code d’accès"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            className="h-12 rounded-xl border border-[#CBD5E1] bg-white px-4 text-[15px] outline-none focus:border-[#2563EB]"
+          />
+          <button
+            type="submit"
+            className="h-12 rounded-xl bg-[#2563EB] text-[15px] font-bold text-white disabled:opacity-50"
+            disabled={!texte.trim()}
+          >
+            Ouvrir
+          </button>
+          {erreur && (
+            <p className="text-[14px] font-semibold text-[#DC2626]">
+              Ce lien n’est pas valide. Vérifiez-le et réessayez.
+            </p>
+          )}
+        </form>
+      </div>
     </div>
   );
 }
