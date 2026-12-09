@@ -29,6 +29,15 @@ describe('Accueil sécurité', () => {
           for (const b of c.blocs) {
             for (const i of icones(b)) expect(ICONES[i], `${c.id} ${i}`).toBeDefined();
             if (b.k === 'image') expect(existsSync(`public/${b.src}`), b.src).toBe(true);
+            // Les vrais pictogrammes (ISO 7010) existent bien dans public/pictos.
+            const pictos =
+              b.k === 'cartes' ? b.items.map((x) => x.picto) : b.k === 'alerte' ? [b.picto] : [];
+            for (const p of pictos)
+              if (p)
+                expect(existsSync(`public/pictos/${p.includes('.') ? p : `${p}.webp`}`), p).toBe(
+                  true,
+                );
+            if (b.k === 'plan') expect(b.legende).toHaveLength(8);
           }
         }
       }

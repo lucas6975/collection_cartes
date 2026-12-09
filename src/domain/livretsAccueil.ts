@@ -3,7 +3,8 @@
 import type { Langue, LivretId } from './accueilSecurite';
 
 /** secours : matériel incendie / secours (rouge, sans barre d'interdiction). */
-export type Ton = 'ok' | 'interdit' | 'info' | 'attention' | 'secours';
+/** ok : obligation (bleu) · interdit (rouge) · evac : évacuation, secours (vert). */
+export type Ton = 'ok' | 'interdit' | 'info' | 'attention' | 'secours' | 'evac';
 
 export interface Carte {
   /** Nom d'un pictogramme (voir ICONES dans la page). */
@@ -11,6 +12,8 @@ export interface Carte {
   titre: string;
   texte?: string;
   ton?: Ton;
+  /** Vrai pictogramme normalisé (code ISO 7010, voir public/pictos). */
+  picto?: string;
 }
 
 export type Bloc =
@@ -18,8 +21,9 @@ export type Bloc =
   | { k: 'ulysse'; texte: string }
   | { k: 'cartes'; titre?: string; items: Carte[] }
   | { k: 'etapes'; titre?: string; items: { titre: string; texte?: string }[] }
-  | { k: 'alerte'; ton: Ton; titre?: string; texte: string }
+  | { k: 'alerte'; ton: Ton; titre?: string; texte: string; picto?: string }
   | { k: 'image'; src: string; legende?: string }
+  | { k: 'plan'; langue: Langue; legende: string[] }
   | { k: 'chiffres'; items: { valeur: string; label: string; ton?: Ton }[] }
   | { k: 'citation'; titre: string; lignes: string[] }
   | {
@@ -177,18 +181,36 @@ const epi: Chapitre = {
       k: 'cartes',
       titre: 'Port permanent dans les ateliers',
       items: [
-        { icone: 'Footprints', titre: 'Chaussures de sécurité', texte: 'Obligatoires', ton: 'ok' },
-        { icone: 'Ear', titre: 'Protections auditives', texte: 'Obligatoires', ton: 'ok' },
-        { icone: 'Shirt', titre: 'Vêtements visibles', texte: 'Obligatoires', ton: 'ok' },
+        {
+          icone: 'Footprints',
+          titre: 'Chaussures de sécurité',
+          texte: 'Obligatoires',
+          ton: 'ok',
+          picto: 'M008',
+        },
+        {
+          icone: 'Ear',
+          titre: 'Protections auditives',
+          texte: 'Obligatoires',
+          ton: 'ok',
+          picto: 'M003',
+        },
+        {
+          icone: 'Shirt',
+          titre: 'Vêtements visibles',
+          texte: 'Obligatoires',
+          ton: 'ok',
+          picto: 'M015',
+        },
       ],
     },
     {
       k: 'cartes',
       titre: 'Port spécifique',
       items: [
-        { icone: 'Hand', titre: 'Gants de protection' },
-        { icone: 'HardHat', titre: 'Casquette renforcée' },
-        { icone: 'Zap', titre: 'Tenue ARC-FLASH' },
+        { icone: 'Hand', titre: 'Gants de protection', ton: 'ok', picto: 'M009' },
+        { icone: 'HardHat', titre: 'Casquette renforcée', ton: 'ok', picto: 'M014' },
+        { icone: 'Zap', titre: 'Tenue ARC-FLASH', ton: 'ok', picto: 'M013' },
       ],
     },
     {
@@ -225,6 +247,7 @@ const reglement: Chapitre = {
           titre: 'Bijoux interdits',
           texte: 'Bagues, colliers, bracelets, montres, boucles pendantes, piercings.',
           ton: 'interdit',
+          picto: 'P008',
         },
         {
           icone: 'Shirt',
@@ -236,7 +259,7 @@ const reglement: Chapitre = {
           icone: 'Scissors',
           titre: 'Cheveux longs attachés',
           texte: 'Attachés et remontés.',
-          ton: 'attention',
+          ton: 'ok',
         },
         {
           icone: 'Watch',
@@ -335,13 +358,14 @@ const lsrResume: Chapitre = {
 };
 
 const telephone: Carte[] = [
-  { icone: 'Car', titre: 'Je conduis', ton: 'interdit' },
+  { icone: 'Car', titre: 'Je conduis', ton: 'interdit', picto: 'P013' },
   {
     icone: 'PersonStanding',
     titre: 'Je marche en zone de coactivité',
     ton: 'interdit',
+    picto: 'P013',
   },
-  { icone: 'Footprints', titre: 'Je suis dans les escaliers', ton: 'interdit' },
+  { icone: 'Footprints', titre: 'Je suis dans les escaliers', ton: 'interdit', picto: 'P013' },
 ];
 
 const cohabitation: Bloc[] = [
@@ -350,6 +374,7 @@ const cohabitation: Bloc[] = [
     ton: 'attention',
     titre: 'Cohabitation',
     texte: 'Le chariot élévateur est toujours prioritaire.',
+    picto: 'W014',
   },
   {
     k: 'balisage',
@@ -373,8 +398,19 @@ const circulation: Chapitre = {
       k: 'cartes',
       titre: 'LSR n°4 « Trafic »',
       items: [
-        { icone: 'Car', titre: 'Ceinture attachée', texte: 'Véhicule ou chariot', ton: 'ok' },
-        { icone: 'Phone', titre: 'Pas de téléphone en conduisant', ton: 'interdit' },
+        {
+          icone: 'Car',
+          titre: 'Ceinture attachée',
+          texte: 'Véhicule ou chariot',
+          ton: 'ok',
+          picto: 'M020',
+        },
+        {
+          icone: 'Phone',
+          titre: 'Pas de téléphone en conduisant',
+          ton: 'interdit',
+          picto: 'P013',
+        },
       ],
     },
     { k: 'cartes', titre: 'Je n’utilise pas mon téléphone quand :', items: telephone },
@@ -398,6 +434,7 @@ const circulation: Chapitre = {
       ton: 'attention',
       titre: 'Zones machines',
       texte: 'Habilitation H0/B0 minimum pour y entrer (sauf visiteurs accompagnés).',
+      picto: 'W012',
     },
   ],
 };
@@ -419,6 +456,7 @@ const circulationVisiteurs: Chapitre = {
           icone: 'Construction',
           titre: 'Je n’encombre pas les voies de circulation',
           ton: 'interdit',
+          picto: 'P023',
         },
       ],
     },
@@ -471,7 +509,7 @@ const incendie: Chapitre = {
       items: [
         { valeur: '18', label: 'Pompiers', ton: 'interdit' },
         { valeur: '112', label: 'Depuis un portable', ton: 'interdit' },
-        { valeur: 'P', label: 'Rassemblement : parking visiteurs', ton: 'ok' },
+        { valeur: 'P', label: 'Rassemblement : parking visiteurs', ton: 'evac' },
       ],
     },
   ],
@@ -593,6 +631,7 @@ const surete: Chapitre = {
           titre: 'Prise de vue interdite',
           texte: 'Photo et vidéo interdites, sauf accord d’un responsable IMECA.',
           ton: 'interdit',
+          picto: 'P029',
         },
         {
           icone: 'FileLock',
@@ -605,6 +644,7 @@ const surete: Chapitre = {
           titre: 'Accès restreint',
           texte: 'Uniquement les zones ouvertes par votre badge.',
           ton: 'interdit',
+          picto: 'P080',
         },
         {
           icone: 'Monitor',
@@ -657,6 +697,7 @@ const infos: Chapitre = {
           titre: 'Alcool et stupéfiants interdits',
           texte: 'Contrôles possibles.',
           ton: 'interdit',
+          picto: 'P043',
         },
       ],
     },
@@ -1005,19 +1046,13 @@ const T: Record<Langue, TexteTransport> = {
   },
 };
 
-const ICONES_PLAN = [
-  'SquareParking',
-  'Toilet',
-  'Users',
-  'DoorOpen',
-  'BellRing',
-  'FireExtinguisher',
-  'Droplets',
-  'Package',
-];
 const ICONES_SITE = ['Cigarette', 'Camera', 'Footprints', 'DoorOpen'];
 const ICONES_SITE2 = ['Truck', 'Phone', 'Gauge', 'Construction'];
 const ICONES_EPI = ['Footprints', 'Shirt', 'Hand', 'HardHat'];
+// Vrais pictogrammes (ISO 7010) quand il en existe un.
+const PICTOS_SITE = ['P002', 'P029', undefined, 'P080'];
+const PICTOS_SITE2 = [undefined, 'P013', 'vitesse-20.svg', 'P004'];
+const PICTOS_EPI = ['M008', 'M015', 'M009', 'M014'];
 
 function transporteurs(l: Langue): Chapitre[] {
   const t = T[l];
@@ -1039,17 +1074,7 @@ function transporteurs(l: Langue): Chapitre[] {
       icone: 'Map',
       couleur: C.bleu,
       image: U.mascotte,
-      blocs: [
-        { k: 'image', src: 'accueil-securite/plan-site.webp' },
-        {
-          k: 'cartes',
-          items: t.plan[2].map((x, i) => ({
-            icone: ICONES_PLAN[i],
-            titre: x,
-            ton: (i === 2 || i === 3 ? 'ok' : i >= 4 && i <= 6 ? 'secours' : 'info') as Ton,
-          })),
-        },
-      ],
+      blocs: [{ k: 'plan', langue: l, legende: t.plan[2] }],
     },
     {
       id: 'incendie',
@@ -1097,6 +1122,7 @@ function transporteurs(l: Langue): Chapitre[] {
             icone: ICONES_SITE[i],
             titre: x,
             ton: 'interdit' as Ton,
+            picto: PICTOS_SITE[i],
           })),
         },
         {
@@ -1105,7 +1131,9 @@ function transporteurs(l: Langue): Chapitre[] {
           items: t.site[4].map((x, i) => ({
             icone: ICONES_SITE2[i],
             titre: x,
-            ton: (i === 1 || i === 3 ? 'interdit' : 'attention') as Ton,
+            // Stationner au bon endroit est une obligation ; le reste, des interdictions.
+            ton: (i === 0 ? 'ok' : 'interdit') as Ton,
+            picto: PICTOS_SITE2[i],
           })),
         },
         { k: 'chiffres', items: [{ valeur: '20 km/h', label: 'max', ton: 'interdit' }] },
@@ -1121,9 +1149,14 @@ function transporteurs(l: Langue): Chapitre[] {
       blocs: [
         {
           k: 'cartes',
-          items: t.epi[2].map((x, i) => ({ icone: ICONES_EPI[i], titre: x, ton: 'ok' as Ton })),
+          items: t.epi[2].map((x, i) => ({
+            icone: ICONES_EPI[i],
+            titre: x,
+            ton: 'ok' as Ton,
+            picto: PICTOS_EPI[i],
+          })),
         },
-        { k: 'alerte', ton: 'attention', texte: t.epi[3] },
+        { k: 'alerte', ton: 'ok', texte: t.epi[3], picto: 'M014' },
       ],
     },
     {

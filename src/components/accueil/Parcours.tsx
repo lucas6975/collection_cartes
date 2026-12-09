@@ -1,6 +1,7 @@
 // Livret d'accueil sécurité en chapitres : un sommaire (en haut sur téléphone, sur le côté sur
 // tablette ou en paysage), chaque chapitre se lit en faisant défiler, avec les pictos de l'appli,
 // puis « Suivant » jusqu'à l'engagement et au quiz.
+import { PlanSite } from './PlanSite';
 import * as L from 'lucide-react';
 import { Check, ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -86,9 +87,16 @@ const Icone = ({
   return <I size={size} className={className} strokeWidth={2.2} />;
 };
 
+/** Pictogramme normalisé : code ISO 7010 (M008…) ou fichier de public/pictos. */
+export const picto = (code: string) =>
+  `${BASE}pictos/${code.includes('.') ? code : `${code}.webp`}`;
+
 const TON: Record<Ton, { fond: string; bord: string; pastille: string; texte: string }> = {
-  ok: { fond: '#F0FDF4', bord: '#BBF7D0', pastille: '#16A34A', texte: '#14532D' },
-  interdit: { fond: '#FEF2F2', bord: '#FECACA', pastille: '#DC2626', texte: '#7F1D1D' },
+  // Couleurs de la signalisation de sécurité (ISO 7010) : bleu = obligation, rouge = interdiction,
+  // vert = évacuation et secours.
+  ok: { fond: '#EEF5FC', bord: '#B9D3EC', pastille: '#005387', texte: '#00345A' },
+  interdit: { fond: '#FDF1F2', bord: '#F1C2C7', pastille: '#B71F2E', texte: '#6E1019' },
+  evac: { fond: '#EEF8F2', bord: '#B7DEC6', pastille: '#237F52', texte: '#11452B' },
   info: { fond: '#EFF6FF', bord: '#BFDBFE', pastille: '#2563EB', texte: '#1E3A8A' },
   attention: { fond: '#FFFBEB', bord: '#FDE68A', pastille: '#D97706', texte: '#78350F' },
   secours: { fond: '#FFFFFF', bord: '#FECACA', pastille: '#DC2626', texte: '#7F1D1D' },
@@ -121,17 +129,22 @@ function CarteRegle({ c, couleur }: { c: Carte; couleur: string }) {
       className="flex h-full items-start gap-3 rounded-2xl border p-3.5"
       style={{ background: t?.fond ?? '#FFFFFF', borderColor: t?.bord ?? '#E2E8F0' }}
     >
-      <span
-        className="relative grid size-11 shrink-0 place-items-center rounded-full text-white"
-        style={{ background: t?.pastille ?? couleur }}
-      >
-        <Icone nom={c.icone} />
-        {c.ton === 'interdit' && (
-          <span className="absolute inset-0 rounded-full border-[3px] border-white/0">
-            <span className="absolute top-1/2 left-1/2 h-[3px] w-[130%] -translate-x-1/2 -translate-y-1/2 -rotate-45 rounded bg-white/90" />
-          </span>
-        )}
-      </span>
+      {c.picto ? (
+        // Vrai pictogramme normalisé (ISO 7010).
+        <img src={picto(c.picto)} alt="" className="size-12 shrink-0 drop-shadow-sm" />
+      ) : (
+        <span
+          className="relative grid size-11 shrink-0 place-items-center rounded-full text-white"
+          style={{ background: t?.pastille ?? couleur }}
+        >
+          <Icone nom={c.icone} />
+          {c.ton === 'interdit' && (
+            <span className="absolute inset-0 rounded-full border-[3px] border-white/0">
+              <span className="absolute top-1/2 left-1/2 h-[3px] w-[130%] -translate-x-1/2 -translate-y-1/2 -rotate-45 rounded bg-white/90" />
+            </span>
+          )}
+        </span>
+      )}
       <div className="min-w-0 pt-0.5">
         <p
           className="font-display text-[15.5px] leading-snug font-extrabold"
@@ -306,7 +319,11 @@ function RenduBloc({
           className="flex gap-3 rounded-2xl border-l-[6px] p-4"
           style={{ background: t.fond, borderColor: t.pastille }}
         >
-          <I size={24} className="mt-0.5 shrink-0" style={{ color: t.pastille }} />
+          {b.picto ? (
+            <img src={picto(b.picto)} alt="" className="size-11 shrink-0" />
+          ) : (
+            <I size={24} className="mt-0.5 shrink-0" style={{ color: t.pastille }} />
+          )}
           <div>
             {b.titre && (
               <p
@@ -323,6 +340,8 @@ function RenduBloc({
         </div>
       );
     }
+    case 'plan':
+      return <PlanSite langue={b.langue} legende={b.legende} />;
     case 'image':
       return <ImageZoom src={b.src} legende={b.legende} />;
     case 'chiffres':

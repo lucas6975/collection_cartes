@@ -1214,3 +1214,30 @@
     animation-iteration-count: 1 !important;
   }
 }
+
+/* Plan interactif du site (transporteurs) : repère sélectionné. */
+@keyframes plan-halo {
+  0% {
+    transform: scale(0.85);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+.plan-halo {
+  animation: plan-halo 1.2s ease-out infinite;
+}
+@keyframes plan-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.18);
+  }
+}
+.plan-pulse {
+  animation: plan-pulse 1s ease-in-out infinite;
+}
