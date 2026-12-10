@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { CARDS } from '../content/cards';
-import { ApiError, api, type ResultatsSondage } from '../data/api';
+import { ApiError, api, type ResultatsSondage, type VoteAdmin } from '../data/api';
 import { maintenant, useDecalageHorloge } from '../data/heure';
 import { useIdentite } from '../data/identite';
 import { game, useGame, type PackResultat } from '../data/store';
@@ -612,6 +612,66 @@ export function SondageSaison2() {
   );
 }
 
+/** Admin : qui a voté quoi, avec prénom et nom (actualisé toutes les 30 secondes une fois ouvert). */
+function VotantsAdmin({ code }: { code: string }) {
+  const [ouvert, setOuvert] = useState(false);
+  const [votes, setVotes] = useState<VoteAdmin[] | null>(null);
+  const [erreur, setErreur] = useState(false);
+  useEffect(() => {
+    if (!ouvert) return;
+    const charger = () =>
+      api
+        .adminSondageVotes(code, SONDAGE)
+        .then((v) => {
+          setVotes(v);
+          setErreur(false);
+        })
+        .catch(() => setErreur(true));
+    charger();
+    const t = setInterval(charger, 30_000);
+    return () => clearInterval(t);
+  }, [ouvert, code]);
+  const colonne = (choix: VoteAdmin['choix'], titre: string) => {
+    const liste = (votes ?? []).filter((v) => v.choix === choix);
+    return (
+      <div className="min-w-0 flex-1">
+        <p className="mb-1 text-[11px] font-extrabold text-sun">
+          {titre} · {liste.length}
+        </p>
+        <ul className="space-y-0.5 text-[12px] text-white/90">
+          {liste.map((v) => (
+            <li key={`${v.prenom}-${v.nom}`} className="truncate">
+              {v.prenom} {v.nom}
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  };
+  return (
+    <div className="relative mt-3 rounded-2xl bg-white/10 p-3">
+      <button
+        type="button"
+        onClick={() => setOuvert((o) => !o)}
+        className="w-full text-left text-[12px] font-bold text-white/85"
+      >
+        🔐 Admin · {ouvert ? 'Masquer' : 'Voir'} qui a voté quoi
+      </button>
+      {ouvert &&
+        (erreur ? (
+          <p className="mt-2 text-[12px] text-white/70">Impossible de charger les votes.</p>
+        ) : !votes ? (
+          <p className="mt-2 text-[12px] text-white/70">Chargement…</p>
+        ) : (
+          <div className="mt-2 flex gap-3">
+            {colonne('saison2', '🚀 Oui, Saison 2')}
+            {colonne('album', '🧩 Non, album')}
+          </div>
+        ))}
+    </div>
+  );
+}
+
 /** Carte de l'accueil : rouvrir le vote, puis suivre les résultats jusqu'à vendredi soir. */
 export function CarteSondage() {
   const { identite, codeAdmin } = useIdentite();
@@ -670,6 +730,7 @@ export function CarteSondage() {
           </p>
         </div>
       )}
+      {codeAdmin && <VotantsAdmin code={codeAdmin} />}
     </div>
   );
 }

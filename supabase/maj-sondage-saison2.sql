@@ -64,3 +64,17 @@ returns jsonb language sql stable security definer set search_path = public as $
 $$;
 revoke execute on function public.stats_team() from public;
 grant execute on function public.stats_team() to anon, authenticated;
+
+-- Admin : qui a voté quoi (prénom, nom), protégé par le code administrateur.
+create or replace function public.admin_sondage_votes(p_code text, p_sondage text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  perform verifier_code(p_code);
+  return coalesce((
+    select jsonb_agg(jsonb_build_object('prenom', p.prenom, 'nom', p.nom, 'choix', v.choix,
+                                        'vote_le', v.vote_le) order by v.vote_le desc)
+    from sondage_votes v join participants p on p.id = v.participant_id
+    where v.sondage = p_sondage), '[]');
+end $$;
+revoke execute on function public.admin_sondage_votes(text, text) from public;
+grant execute on function public.admin_sondage_votes(text, text) to anon, authenticated;

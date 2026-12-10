@@ -34,6 +34,13 @@ export interface EcartVisite {
   cree_le: string;
 }
 
+export interface VoteAdmin {
+  prenom: string;
+  nom: string;
+  choix: 'saison2' | 'album';
+  vote_le: string;
+}
+
 export interface ResultatsSondage {
   saison2: number;
   album: number;
@@ -280,6 +287,8 @@ export const api = {
   statsTeam: () => rpc<{ joueurs: number; packs: number; cartes: number }>('stats_team', {}),
   sondageResultats: (sondage: string) =>
     rpc<ResultatsSondage>('sondage_resultats', { p_sondage: sondage }),
+  adminSondageVotes: (code: string, sondage: string) =>
+    rpc<VoteAdmin[]>('admin_sondage_votes', { p_code: code, p_sondage: sondage }),
   sondageMonVote: (jeton: string, sondage: string) =>
     rpc<'saison2' | 'album' | null>('sondage_mon_vote', { p_jeton: jeton, p_sondage: sondage }),
   heureServeur: () => rpc<string>('heure_serveur', {}),
