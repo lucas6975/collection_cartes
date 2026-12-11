@@ -723,11 +723,18 @@ export function CarteSondage() {
       ) : (
         <div className="relative mt-3">
           <ResultatsSondageBarres resultats={resultats} moi={progress.sondageS2?.choix ?? null} />
-          <p className="mt-2 text-[11.5px] text-white/70">
-            {voteOuvert(now)
-              ? 'Vote ouvert jusqu’à jeudi minuit · résultat officiel vendredi matin'
-              : 'Vote clos · résultat officiel ce matin'}
-          </p>
+          {voteOuvert(now) ? (
+            <p className="mt-2 text-[11.5px] text-white/70">
+              Vote ouvert jusqu’à jeudi minuit · résultat officiel vendredi matin
+            </p>
+          ) : (
+            <div className="mt-3 rounded-2xl bg-sun/15 p-3 text-[13px] leading-snug text-white">
+              <b className="text-sun">Vote clos, merci à tous pour vos votes ! 💛</b>
+              <br />
+              La Saison 2 se prépare en coulisses… Encore un peu de patience avant son lancement,
+              Ulysse vous réserve des surprises ! 🔥
+            </div>
+          )}
         </div>
       )}
       {codeAdmin && <VotantsAdmin code={codeAdmin} />}
