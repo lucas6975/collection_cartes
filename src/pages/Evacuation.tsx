@@ -67,7 +67,7 @@ function Chrono({ debut, fin }: { debut: string; fin: string | null }) {
 
 /**
  * Chronomètre du recensement : déclenché quand la dernière personne est sortie, arrêté quand le
- * recensement est terminé. Partagé entre les téléphones de Lucas et Vincent.
+ * recensement est terminé. Partagé entre les téléphones de Lucas, Vincent et Kevin.
  */
 function ChronoRecensement({
   ev,
@@ -203,7 +203,7 @@ export function OngletEvacuation({ code, jeton }: { code: string | null; jeton: 
 
   const lancer = async (test: boolean) => {
     const question = test
-      ? 'Lancer une évacuation TEST ? Seuls Lucas et Vincent reçoivent l’alerte.'
+      ? 'Lancer une évacuation TEST ? Seuls Lucas, Vincent et Kevin reçoivent l’alerte.'
       : `Lancer une VRAIE évacuation incendie ? L’alerte part sur tous les téléphones abonnés${suivi?.abonnes ? ` (${suivi.abonnes})` : ''}.`;
     if (!confirm(question)) return;
     setOccupe(true);
@@ -271,7 +271,9 @@ export function OngletEvacuation({ code, jeton }: { code: string | null; jeton: 
             className="mt-2.5 flex min-h-12 w-full flex-col items-center justify-center rounded-2xl border-2 border-white/70 px-3 py-2 text-white disabled:opacity-60"
           >
             <span className="font-extrabold">🧪 Évacuation test</span>
-            <span className="text-xs text-white/85">Alerte seulement pour Lucas et Vincent</span>
+            <span className="text-xs text-white/85">
+              Alerte seulement pour Lucas, Vincent et Kevin
+            </span>
           </button>
         </section>
 

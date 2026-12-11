@@ -167,7 +167,7 @@ export function BanniereEvacuation() {
                 </button>
                 {etat!.test && (
                   <span className="mb-3 rounded-full bg-white/20 px-3 py-1 text-xs font-extrabold tracking-wider">
-                    🧪 ÉVACUATION TEST · LUCAS &amp; VINCENT
+                    🧪 ÉVACUATION TEST · ÉQUIPE SÉCURITÉ
                   </span>
                 )}
                 <span className="grid size-20 place-items-center rounded-full bg-white/18 shadow-[0_0_0_12px_rgba(255,255,255,.1),0_0_0_26px_rgba(255,255,255,.06)]">

@@ -1,4 +1,4 @@
--- Team Ulysse : remontées v2. Page « Remontées reçues » pour les destinataires (Lucas, Vincent)
+-- Team Ulysse : remontées v2. Page « Remontées reçues » pour les destinataires (Lucas, Vincent, Kevin)
 -- et pour l'administrateur, avec « marquer comme traitée ».
 -- À copier dans Supabase › SQL Editor › Run, après maj-remontees.sql (peut être relancé).
 
@@ -10,6 +10,8 @@ where (translate(upper(trim(nom)), 'ÉÈÊËÀÂÄÎÏÔÖÙÛÜÇ', 'EEEEAAAIIO
        and translate(upper(trim(prenom)), 'ÉÈÊËÀÂÄÎÏÔÖÙÛÜÇ', 'EEEEAAAIIOOUUUC') like 'LUCAS%')
    or (translate(upper(trim(nom)), 'ÉÈÊËÀÂÄÎÏÔÖÙÛÜÇ', 'EEEEAAAIIOOUUUC') like '%MASMEJAN%'
        and translate(upper(trim(prenom)), 'ÉÈÊËÀÂÄÎÏÔÖÙÛÜÇ', 'EEEEAAAIIOOUUUC') like 'VINCENT%')
+   or (translate(upper(trim(nom)), 'ÉÈÊËÀÂÄÎÏÔÖÙÛÜÇ', 'EEEEAAAIIOOUUUC') like '%CHAPOT%'
+       and translate(upper(trim(prenom)), 'ÉÈÊËÀÂÄÎÏÔÖÙÛÜÇ', 'EEEEAAAIIOOUUUC') like 'KEVIN%')
 on conflict do nothing;
 
 -- Accès : un destinataire (par son jeton d'inscription) ou l'administrateur (par son code).

@@ -364,7 +364,7 @@ function SuiviDestinataires() {
   );
   return (
     <section className="mt-6">
-      <p className="eyebrow">Suivi · Lucas &amp; Vincent</p>
+      <p className="eyebrow">Suivi · Lucas, Vincent &amp; Kevin</p>
       {ligne('/remontees', '📥', 'Remontées reçues', aTraiter ? `${aTraiter} à traiter` : null)}
       {ligne(
         '/securite/eps-recues',
