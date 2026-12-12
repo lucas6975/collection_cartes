@@ -52,13 +52,21 @@ const ORDRE: Rarity[] = ['commune', 'peu-commune', 'rare', 'epique', 'legendaire
 export const CHANCE_COUP_DE_POUCE = 1 / 3;
 
 /**
- * Boost avant la Saison 2 : à partir de ce jour, tant qu'il manque des cartes, chaque pack
- * (du jour ou bonus) ne donne que des cartes nouvelles, toutes différentes, légendaires comprises.
- * Le tirage garde les proportions des raretés : les communes manquantes sortent plus souvent.
- * Quand il manque moins de 5 cartes, le pack est complété par un tirage normal.
+ * Saison des cartes en cours. Passer à 2 au lancement de la Saison 2 : le boost ci-dessous
+ * s'arrête et les packs redeviennent normaux (doublons, coup de pouce…).
+ */
+export const SAISON_EN_COURS: number = 1;
+
+/**
+ * Boost de fin de Saison 1 (uniquement) : à partir de ce jour et jusqu'au lancement de la
+ * Saison 2, tant qu'il manque des cartes, chaque pack (du jour ou bonus) ne donne que des cartes
+ * nouvelles, toutes différentes, légendaires comprises. Le tirage garde les proportions des
+ * raretés : les communes manquantes sortent plus souvent. Quand il manque moins de 5 cartes, le
+ * pack est complété par un tirage normal.
  */
 export const DEBUT_QUE_DES_NOUVELLES = '2026-12-12';
-export const queDesNouvelles = (now: Date) => jourDe(now) >= DEBUT_QUE_DES_NOUVELLES;
+export const queDesNouvelles = (now: Date, saison = SAISON_EN_COURS) =>
+  saison === 1 && jourDe(now) >= DEBUT_QUE_DES_NOUVELLES;
 
 /** Générateur pseudo-aléatoire déterministe : le même pack pour la même graine. */
 export function rng(seed: number) {

@@ -233,4 +233,12 @@ describe('boost Saison 2 : que des cartes nouvelles', () => {
     // 7 packs × 5 nouvelles cartes = les 35 cartes des packs, puis Ulysse débloqué.
     expect(p.cards).toHaveLength(CARDS.length);
   });
+
+  it('ne concerne que la Saison 1 : en Saison 2, les packs redeviennent normaux', async () => {
+    const { queDesNouvelles } = await import('../src/domain/packs');
+    const jour = new Date(2026, 11, 20, 9);
+    expect(queDesNouvelles(jour, 1)).toBe(true);
+    expect(queDesNouvelles(jour, 2)).toBe(false);
+    expect(queDesNouvelles(new Date(2026, 11, 11, 9), 1)).toBe(false);
+  });
 });
