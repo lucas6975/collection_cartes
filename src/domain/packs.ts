@@ -51,6 +51,15 @@ const ORDRE: Rarity[] = ['commune', 'peu-commune', 'rare', 'epique', 'legendaire
  */
 export const CHANCE_COUP_DE_POUCE = 1 / 3;
 
+/**
+ * Boost avant la Saison 2 : à partir de ce jour, tant qu'il manque des cartes, chaque pack
+ * (du jour ou bonus) ne donne que des cartes nouvelles, toutes différentes, légendaires comprises.
+ * Le tirage garde les proportions des raretés : les communes manquantes sortent plus souvent.
+ * Quand il manque moins de 5 cartes, le pack est complété par un tirage normal.
+ */
+export const DEBUT_QUE_DES_NOUVELLES = '2026-12-12';
+export const queDesNouvelles = (now: Date) => jourDe(now) >= DEBUT_QUE_DES_NOUVELLES;
+
 /** Générateur pseudo-aléatoire déterministe : le même pack pour la même graine. */
 export function rng(seed: number) {
   let s = seed >>> 0 || 1;
@@ -97,6 +106,8 @@ export function tirerPack(
   jeudiFou = false,
   /** Cartes déjà possédées : si le pack n'apporte rien de nouveau, une carte manquante est garantie. */
   possedees?: Set<string>,
+  /** Boost Saison 2 : uniquement des cartes manquantes, tant qu'il en reste. */
+  nouvellesSeulement = false,
 ): Card[] {
   const rand = rng(seed);
   const parRarete = new Map<Rarity, Card[]>();
@@ -133,6 +144,24 @@ export function tirerPack(
         0,
       );
       tirage[i] = manquantes[Math.floor(rand() * manquantes.length)];
+    }
+  }
+  if (possedees && nouvellesSeulement) {
+    const manquantes = cards.filter((x) => !x.deblocage && !possedees.has(x.id));
+    if (manquantes.length) {
+      // Tirage sans remise, pondéré par la rareté.
+      const choisies: Card[] = [];
+      while (choisies.length < CARTES_PAR_PACK && manquantes.length) {
+        const total = manquantes.reduce((t, x) => t + PROBABILITES[x.rarete], 0);
+        let x = rand() * total;
+        let k = manquantes.findIndex((m) => (x -= PROBABILITES[m.rarete]) < 0);
+        if (k < 0) k = manquantes.length - 1;
+        choisies.push(manquantes.splice(k, 1)[0]);
+      }
+      // Moins de 5 cartes manquantes : le reste du pack vient du tirage normal.
+      const complement = tirage.filter((x) => !choisies.includes(x));
+      const pack = [...choisies, ...complement].slice(0, CARTES_PAR_PACK);
+      return pack.sort((a, b) => ORDRE.indexOf(a.rarete) - ORDRE.indexOf(b.rarete));
     }
   }
   if (possedees && rand() < CHANCE_COUP_DE_POUCE) {
@@ -201,6 +230,7 @@ export function ouvrirPack(
     seed,
     estJeudiFou(now),
     new Set(progress.cards.map((c) => c.cardId)),
+    queDesNouvelles(now),
   );
 
   const owned = new Map(progress.cards.map((c) => [c.cardId, { ...c }]));

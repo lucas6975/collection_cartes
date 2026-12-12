@@ -192,3 +192,45 @@ describe('coup de pouce collection', () => {
     expect(avecNouvelle / 2000).toBeLessThan(0.55);
   });
 });
+
+describe('boost Saison 2 : que des cartes nouvelles', () => {
+  const pochette = CARDS.filter((c) => !c.deblocage);
+
+  it('donne 5 cartes manquantes, toutes différentes', async () => {
+    const { tirerPack } = await import('../src/domain/packs');
+    const possedees = new Set(pochette.slice(0, 10).map((c) => c.id));
+    for (let s = 1; s <= 200; s++) {
+      const ids = tirerPack(CARDS, s * 7919, false, possedees, true).map((c) => c.id);
+      expect(ids).toHaveLength(5);
+      expect(new Set(ids).size).toBe(5);
+      for (const id of ids) expect(possedees.has(id)).toBe(false);
+    }
+  });
+
+  it('donne toutes les cartes manquantes quand il en reste moins de 5, légendaires comprises', async () => {
+    const { tirerPack } = await import('../src/domain/packs');
+    const manquantes = [
+      pochette.find((c) => c.rarete === 'legendaire')!,
+      pochette.find((c) => c.rarete === 'commune')!,
+    ];
+    const possedees = new Set(pochette.filter((c) => !manquantes.includes(c)).map((c) => c.id));
+    for (let s = 1; s <= 100; s++) {
+      const ids = tirerPack(CARDS, s * 7919, false, possedees, true).map((c) => c.id);
+      expect(ids).toHaveLength(5);
+      for (const m of manquantes) expect(ids).toContain(m.id);
+    }
+  });
+
+  it('s’applique aux packs ouverts à partir du 12 décembre 2026', () => {
+    const avant = ouvrirPack(CARDS, progressionVide('u'), new Date(2026, 11, 11, 9));
+    expect(avant.nouvelles.filter(Boolean).length).toBeGreaterThan(0);
+    let p = progressionVide('u');
+    for (let d = 12; d <= 18; d++) {
+      const res = ouvrirPack(CARDS, p, new Date(2026, 11, d, 9));
+      expect(res.nouvelles.every(Boolean)).toBe(true);
+      p = res.progress;
+    }
+    // 7 packs × 5 nouvelles cartes = les 35 cartes des packs, puis Ulysse débloqué.
+    expect(p.cards).toHaveLength(CARDS.length);
+  });
+});
