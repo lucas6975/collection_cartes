@@ -1,7 +1,15 @@
 // Scène choc (17 décembre 2026) : pages ouvertes par les QR codes posés sur la scène et sur le
 // mannequin, sans inscription. Chaque QR ouvre une étape (#/scene/<id>) ; l'ordre est suivi sur
 // ce téléphone pour signaler une étape sautée et afficher le temps total à la fin.
-import { AlertTriangle, Check, ChevronRight, Phone, RotateCcw, UserPlus } from 'lucide-react';
+import {
+  AlertTriangle,
+  Check,
+  ChevronRight,
+  Lightbulb,
+  Phone,
+  RotateCcw,
+  UserPlus,
+} from 'lucide-react';
 import { motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { api, type ContactSst } from '../data/api';
@@ -228,9 +236,11 @@ function PageEtape({ e }: { e: EtapeScene }) {
       )}
 
       <section className="mx-4 mt-4 flex items-start gap-3 rounded-3xl bg-[#FFF8DC] p-4">
-        <img src={`${BASE}ulysse-avatar.webp`} alt="" className="size-12 shrink-0 rounded-full" />
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-sun text-navy-950">
+          <Lightbulb size={22} />
+        </span>
         <p className="text-[13.5px] leading-snug">
-          <b>Le mot d’Ulysse :</b> {e.pourquoi}
+          <b>Pourquoi ?</b> {e.pourquoi}
         </p>
       </section>
 
