@@ -24,7 +24,7 @@ export const SCENE = {
   victime: 'Ulysse',
   /** Mise en situation affichée sur l'affiche et la première page. */
   contexte:
-    'Jeudi matin, 10 h, à l’atelier. Depuis son arrivée, Ulysse ne se sent pas bien : il est pâle, il transpire, la tête lui tourne. Il n’a rien dit à personne et a continué à travailler seul à son poste. D’un coup, il s’est affaissé au sol, près de sa machine. Il ne bouge plus. Tu es le premier sur place.',
+    'Jeudi matin, 10 h, à l’atelier. Depuis 7 h, Ulysse ne se sent pas bien : il est pâle, il transpire, la tête lui tourne. Il n’a rien dit à personne et a continué à travailler seul à son poste. D’un coup, il s’est affaissé au sol, près de sa machine. Il ne bouge plus. Tu es le premier sur place.',
   morale: 'Tu ne te sens pas bien ? Dis-le tout de suite et ne reste jamais seul.',
 };
 
