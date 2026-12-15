@@ -28,6 +28,7 @@ import { Menu } from './pages/Menu';
 import { Securite } from './pages/Securite';
 import { Remontees } from './pages/Remontees';
 import { Rassemblement } from './pages/Rassemblement';
+import { SceneChoc } from './pages/SceneChoc';
 import { Portail } from './pages/Portail';
 import { EpsRecues } from './pages/EpsRecues';
 import { BilansEvacuation } from './pages/BilansEvacuation';
@@ -46,6 +47,8 @@ export function App() {
     location.hash.startsWith('#/rassemblement'),
   );
   const [posteGarde] = useState(() => location.hash.startsWith('#/poste-garde'));
+  // QR de la scène choc (17 décembre 2026) : pages ouvertes à tous, sans inscription.
+  const [scene] = useState(() => location.hash.startsWith('#/scene'));
   useEffect(() => {
     const suivre = () => setRassemblement(location.hash.startsWith('#/rassemblement'));
     window.addEventListener('hashchange', suivre);
@@ -76,6 +79,7 @@ export function App() {
 
   // QR du point de rassemblement : page ouverte à tous, sans inscription ni installation.
   if (rassemblement) return <Rassemblement />;
+  if (scene) return <SceneChoc />;
   // QR du poste de garde : suivi des accueils sécurité, sans inscription ni installation.
   // Il a sa propre page (poste-garde/), épinglable à part sans ouvrir l'appli Team Ulysse.
   if (posteGarde) {

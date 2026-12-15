@@ -367,6 +367,8 @@ export const api = {
   securiteSst: (code: string | null, jeton: string | null) =>
     rpc<ContactSst[]>('securite_sst', { p_code: code, p_jeton: jeton }),
   accesSecurite: (jeton: string) => rpc<boolean>('acces_securite', { p_jeton: jeton }),
+  /** Scène choc : fiche du SST référent, publique (supabase/maj-scene-choc.sql). */
+  sceneSst: () => rpc<ContactSst | null>('scene_sst', {}),
 
   // Visites sécurité (supabase/maj-visites-securite.sql).
   visitesPlanning: (jeton: string | null, code: string | null) =>
