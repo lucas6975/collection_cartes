@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { ETAPES_SCENE, etapeScene, idSceneDe, lienScene } from '../src/domain/sceneChoc';
+import {
+  ETAPES_SCENE,
+  etapeScene,
+  idSceneDe,
+  lienScene,
+  sceneOuverte,
+} from '../src/domain/sceneChoc';
 
 describe('scène choc', () => {
   it('a 6 étapes numérotées dans l’ordre, avec des identifiants uniques', () => {
@@ -15,5 +21,13 @@ describe('scène choc', () => {
     expect(idSceneDe('#/scene/sst')).toBe('sst');
     expect(idSceneDe('#/scene')).toBeNull();
     expect(etapeScene('inconnue')).toBeNull();
+  });
+});
+
+describe('ouverture de la scène choc', () => {
+  it("n'ouvre qu'à partir du jeudi 17 décembre 00 h (Paris), sauf pour l'admin", () => {
+    expect(sceneOuverte(Date.UTC(2026, 11, 16, 22, 59))).toBe(false);
+    expect(sceneOuverte(Date.UTC(2026, 11, 16, 23, 0))).toBe(true);
+    expect(sceneOuverte(Date.UTC(2026, 11, 16, 12, 0), true)).toBe(true);
   });
 });

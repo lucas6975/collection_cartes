@@ -2,6 +2,10 @@
 // sur la scène racontent l'histoire, dans l'ordre : chaque QR ouvre une étape avec les gestes à
 // faire (repris du référentiel Sauveteur Secouriste du Travail de l'INRS).
 
+/** Les QR codes ne marchent qu'à partir du jeudi 17 décembre 2026, 00 h (heure de Paris). */
+export const OUVERTURE_SCENE = Date.UTC(2026, 11, 16, 23, 0);
+export const sceneOuverte = (now: number, admin = false) => admin || now >= OUVERTURE_SCENE;
+
 export interface EtapeScene {
   n: number;
   /** Identifiant utilisé dans le lien du QR : #/scene/<id>. */

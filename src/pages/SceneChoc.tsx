@@ -13,7 +13,16 @@ import {
 import { motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { api, type ContactSst } from '../data/api';
-import { ETAPES_SCENE, SCENE, etapeScene, idSceneDe, type EtapeScene } from '../domain/sceneChoc';
+import { useIdentite } from '../data/identite';
+import {
+  ETAPES_SCENE,
+  OUVERTURE_SCENE,
+  SCENE,
+  etapeScene,
+  idSceneDe,
+  sceneOuverte,
+  type EtapeScene,
+} from '../domain/sceneChoc';
 
 const BASE = import.meta.env.BASE_URL;
 const CLE = 'team-ulysse-scene-choc';
@@ -72,11 +81,48 @@ function useId() {
 
 export function SceneChoc() {
   const id = useId();
+  const { codeAdmin } = useIdentite();
+  const [now, setNow] = useState(() => Date.now());
+  const ouverte = sceneOuverte(now, !!codeAdmin);
+  useEffect(() => {
+    if (ouverte) return;
+    const t = window.setInterval(() => setNow(Date.now()), 15_000);
+    return () => window.clearInterval(t);
+  }, [ouverte]);
   const etape = id ? etapeScene(id) : null;
+  if (!ouverte) return <Patience />;
   return (
     <div className="min-h-dvh bg-[#F3F5F9] text-ink">
       <div className="mx-auto max-w-md pb-10">
         {id === 'sst' ? <FicheSst /> : etape ? <PageEtape key={etape.id} e={etape} /> : <Accueil />}
+      </div>
+    </div>
+  );
+}
+
+function Patience() {
+  return (
+    <div className="flex min-h-dvh items-center justify-center bg-navy-950 px-6 text-center text-white">
+      <div className="max-w-sm">
+        <img src={`${BASE}mascotte.webp`} alt="" className="mx-auto h-40 w-40 object-contain" />
+        <p className="mt-4 text-[11px] font-extrabold tracking-[0.18em] text-sun uppercase">
+          Scène choc · Team Ulysse
+        </p>
+        <h1 className="mt-2 text-2xl font-extrabold">Encore un peu de patience…</h1>
+        <p className="mt-3 text-white/80">
+          Ce QR code s'activera jeudi 17 décembre à 00 h. Reviens le scanner à ce moment-là !
+        </p>
+        <p className="mt-5 text-sm font-bold text-sun">
+          Ouverture le{' '}
+          {new Date(OUVERTURE_SCENE).toLocaleString('fr-FR', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            hour: '2-digit',
+            minute: '2-digit',
+            timeZone: 'Europe/Paris',
+          })}
+        </p>
       </div>
     </div>
   );
