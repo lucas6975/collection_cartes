@@ -470,6 +470,38 @@ async function prevenirEvacuation(db: Base) {
   return total;
 }
 
+/**
+ * Annonces à tous les téléphones abonnés (table annonces_push, supabase/maj-annonces-push.sql),
+ * par exemple le lancement de la Saison 2. Chaque annonce n'est envoyée qu'une fois.
+ */
+async function prevenirAnnonces(db: Base) {
+  const { data: dues, error } = await db
+    .from('annonces_push')
+    .select('id, titre, texte, url')
+    .is('envoye_le', null);
+  if (error || !dues?.length) return 0;
+  let total = 0;
+  for (const a of dues as { id: string; titre: string; texte: string; url: string }[]) {
+    // Marquée d'abord : l'annonce ne part jamais deux fois.
+    await db.from('annonces_push').update({ envoye_le: new Date().toISOString() }).eq('id', a.id);
+    const msg = {
+      title: a.titre.slice(0, 120),
+      body: a.texte.slice(0, 240),
+      url: a.url || './',
+      tag: `annonce-${a.id}`,
+    };
+    const { envoyes } = await envoyerA(
+      db,
+      await tousLesTelephones(db),
+      JSON.stringify(msg),
+      12 * 3600,
+    );
+    await db.from('annonces_push').update({ envoyes }).eq('id', a.id);
+    total += envoyes;
+  }
+  return total;
+}
+
 const NIVEAUX_EPS = ['', 'Réactif', 'Dépendant', 'Indépendant', 'Interdépendant'];
 
 /**
@@ -658,6 +690,10 @@ Deno.serve(async (req) => {
   // Évacuation lancée : l'alerte part en priorité (appel dédié juste après le lancement).
   const evacuation = await prevenirEvacuation(db);
   if (corps?.evacuation) return repondre({ evacuation });
+
+  // Annonce à tout le monde (appel dédié juste après l'avoir enregistrée).
+  const annonces = await prevenirAnnonces(db);
+  if (corps?.annonces) return repondre({ annonces });
 
   // Nouvelles inscriptions à annoncer à l'administrateur (appel dédié juste après chacune).
   const inscrits = await prevenirInscrits(db);
