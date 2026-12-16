@@ -7,6 +7,7 @@ import { Chip, cx } from '../components/ui/primitives';
 import { useToast } from '../components/ui/overlay';
 import { CARDS } from '../content/cards';
 import { RARITY_BY_ID } from '../content/categories';
+import { identiteStore, useIdentite } from '../data/identite';
 import { useMarche } from '../data/marche';
 import { useGame } from '../data/store';
 import { MAX_ANNONCES, VALEUR, vendable } from '../domain/marche';
@@ -32,6 +33,75 @@ function MiniCarte({ card }: { card: Card }) {
   return (
     <div className="aspect-[5/7] w-full">
       <CardFace card={card} total={36} size="sm" />
+    </div>
+  );
+}
+
+/** Pas encore inscrit(e) : prénom et nom directement ici, pour ouvrir le marché tout de suite. */
+function InscriptionMarche() {
+  const { identite } = useIdentite();
+  const toast = useToast();
+  const [prenom, setPrenom] = useState(identite?.prenom ?? '');
+  const [nom, setNom] = useState(identite?.nom ?? '');
+  const [envoi, setEnvoi] = useState(false);
+  const valide = prenom.trim().length >= 2 && nom.trim().length >= 2;
+
+  const envoyer = async () => {
+    if (!valide) return;
+    setEnvoi(true);
+    try {
+      const ok = await identiteStore.enregistrer(
+        prenom,
+        nom,
+        identite?.jours ?? [],
+        identite?.joursChoisis,
+      );
+      if (!ok) toast('Pas de réseau : réessaie dans un instant.', 'error');
+    } catch (e) {
+      toast(e instanceof Error ? e.message : 'Une erreur est survenue.', 'error');
+    } finally {
+      setEnvoi(false);
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-md py-10 text-center">
+      <p className="text-4xl">🪙</p>
+      <h1 className="mt-2 font-display text-2xl font-extrabold text-navy-950">
+        Marché des transferts
+      </h1>
+      <p className="mt-2 text-muted">
+        Indique ton prénom et ton nom pour recevoir tes Ulysscoins et ouvrir le marché.
+      </p>
+      <form
+        className="mt-6 space-y-3 text-left"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void envoyer();
+        }}
+      >
+        <input
+          value={prenom}
+          onChange={(e) => setPrenom(e.target.value)}
+          placeholder="Prénom"
+          autoComplete="given-name"
+          className="w-full rounded-xl bg-white px-4 py-3 ring-1 ring-line outline-none focus:ring-2 focus:ring-navy-950"
+        />
+        <input
+          value={nom}
+          onChange={(e) => setNom(e.target.value)}
+          placeholder="Nom"
+          autoComplete="family-name"
+          className="w-full rounded-xl bg-white px-4 py-3 ring-1 ring-line outline-none focus:ring-2 focus:ring-navy-950"
+        />
+        <button
+          type="submit"
+          disabled={!valide || envoi}
+          className="w-full rounded-xl bg-sun px-4 py-3 font-bold text-navy-950 disabled:opacity-50"
+        >
+          {envoi ? 'Ouverture…' : 'Ouvrir le marché'}
+        </button>
+      </form>
     </div>
   );
 }
@@ -67,19 +137,7 @@ export function Marche() {
     }
   };
 
-  if (!inscrit)
-    return (
-      <div className="mx-auto max-w-md py-10 text-center">
-        <p className="text-4xl">🪙</p>
-        <h1 className="mt-2 font-display text-2xl font-extrabold text-navy-950">
-          Marché des transferts
-        </h1>
-        <p className="mt-2 text-muted">
-          Inscris-toi dans l’appli (prénom et nom) pour recevoir tes Ulysscoins et accéder au
-          marché.
-        </p>
-      </div>
-    );
+  if (!inscrit) return <InscriptionMarche />;
 
   return (
     <div className="mx-auto max-w-2xl pb-40">
