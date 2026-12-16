@@ -37,7 +37,8 @@ export function LancementSaison2() {
       /* stockage indisponible : l'annonce reviendra à la prochaine visite */
     }
     setOuvert(false);
-    if (versPack) navigate('/');
+    if (versPack) navigate('/cartes');
+    window.dispatchEvent(new Event('saison2-annonce-vue'));
   };
 
   const themes = categoriesDeSaison(2).filter((c) => c.id !== 'ulysse');

@@ -239,6 +239,36 @@ export function Menu() {
         </motion.div>
       </div>
 
+      <Link
+        to="/marche"
+        className="group relative mt-4 flex items-center gap-4 overflow-hidden rounded-3xl bg-navy-950 p-5 text-white shadow-lift transition-transform hover:-translate-y-1"
+      >
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background: 'radial-gradient(circle at 90% 30%, rgba(245,197,66,.35), transparent 55%)',
+          }}
+        />
+        <span className="relative grid size-14 shrink-0 place-items-center rounded-2xl bg-sun text-3xl">
+          🪙
+        </span>
+        <div className="relative min-w-0 flex-1">
+          <span className="text-[11px] font-extrabold tracking-[0.16em] text-sun uppercase">
+            Nouveau · Saison 2
+          </span>
+          <h2 className="font-display text-xl leading-tight font-extrabold">
+            Marché des transferts
+          </h2>
+          <p className="mt-0.5 text-sm text-white/70">
+            Vends tes doublons, achète les cartes qui te manquent en Ulysscoins.
+          </p>
+        </div>
+        <ArrowRight
+          size={20}
+          className="relative shrink-0 text-sun transition-transform group-hover:translate-x-1"
+        />
+      </Link>
+
       <RejoindreCoalition />
     </div>
   );

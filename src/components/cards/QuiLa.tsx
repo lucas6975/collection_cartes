@@ -56,7 +56,17 @@ export function QuiLa({ carte }: { carte: string }) {
                 <span className="font-semibold text-navy-950">
                   {l.prenom} {l.nom}
                 </span>
-                <span className="text-muted">×{l.exemplaires}</span>
+                <span className="flex items-center gap-2 text-muted">
+                  {l.en_vente && (
+                    <Link
+                      to="/marche"
+                      className="rounded-full bg-sun px-2 py-0.5 text-[11px] font-extrabold text-navy-950"
+                    >
+                      🪙 aussi en vente
+                    </Link>
+                  )}
+                  ×{l.exemplaires}
+                </span>
               </li>
             ))}
           </ul>

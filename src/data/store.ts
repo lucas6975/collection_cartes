@@ -216,6 +216,17 @@ class Game {
   /** Pack supplémentaire, réservé à l'administrateur pour tester l'ouverture. */
   openPackTest = () => this.ouvrir(true);
 
+  /** Marché : un doublon mis en vente quitte la collection (on garde toujours un exemplaire). */
+  retirerDoublon = (id: string) => {
+    const p = this.state.progress;
+    const c = p.cards.find((x) => x.cardId === id);
+    if (!c || c.count < 2) throw new Error('Tu ne peux vendre que tes doublons.');
+    this.commit({
+      ...p,
+      cards: p.cards.map((x) => (x.cardId === id ? { ...x, count: x.count - 1 } : x)),
+    });
+  };
+
   /** Applique un échange : une carte donnée (un doublon) contre une carte reçue. */
   echanger = (donne: string, recoit: string) => {
     const p = this.state.progress;

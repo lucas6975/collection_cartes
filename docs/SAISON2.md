@@ -2,8 +2,8 @@
 
 **Lancée le 16 décembre 2026 (temps 1 du lancement) :** les 36 cartes (`src/content/cardsSaison2.ts`),
 l'album par saison, le classement Saison 2 et « Qui l'a ? » (`supabase/maj-saison2.sql`), l'écran
-d'annonce (`src/components/LancementSaison2.tsx`). Restent à faire : Ulysscoins + marché, puis
-défis. Les maquettes ont été faites le 6 décembre 2026.
+d'annonce (`src/components/LancementSaison2.tsx`). **Ulysscoins + Marché des transferts lancés le 16 décembre 2026** (`supabase/maj-marche.sql`,
+`src/pages/Marche.tsx`). Reste à faire : les défis. Les maquettes ont été faites le 6 décembre 2026.
 
 ## Principes
 

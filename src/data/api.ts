@@ -38,6 +38,37 @@ export interface QuiLa {
   prenom: string;
   nom: string;
   exemplaires: number;
+  en_vente?: boolean;
+}
+
+export interface Mouvement {
+  libelle: string;
+  montant: number;
+  le: string;
+}
+
+export interface AnnonceMarche {
+  id: string;
+  carte: string;
+  prix: number;
+  le: string;
+  vendeur: string;
+  moi: boolean;
+}
+
+export interface MonAnnonce {
+  id: string;
+  carte: string;
+  prix: number;
+  etat: 'en_vente' | 'vendue' | 'retiree';
+  le: string;
+  fin_le: string | null;
+}
+
+export interface EtatMarche {
+  solde: number;
+  en_vente: AnnonceMarche[];
+  mes_annonces: MonAnnonce[];
 }
 
 export interface VoteAdmin {
@@ -347,6 +378,20 @@ export const api = {
       // Ancienne version du SQL (jeton seulement).
       if (jeton) return rpc<LigneClassement[]>('classement', { p_jeton: jeton });
       throw e;
+    }),
+
+  /** Ulysscoins : solde et derniers mouvements (la prime et les gains sont calculés par la base). */
+  ulysscoins: (jeton: string) =>
+    rpc<{ solde: number; mouvements: Mouvement[] }>('ulysscoins_solde', { p_jeton: jeton }),
+  marcheLister: (jeton: string) => rpc<EtatMarche>('marche_lister', { p_jeton: jeton }),
+  marcheVendre: (jeton: string, carte: string, prix: number) =>
+    rpc<string>('marche_vendre', { p_jeton: jeton, p_carte: carte, p_prix: prix }),
+  marcheRetirer: (jeton: string, id: string) =>
+    rpc<string>('marche_retirer', { p_jeton: jeton, p_id: id }),
+  marcheAcheter: (jeton: string, id: string) =>
+    rpc<{ carte: string; prix: number; solde: number }>('marche_acheter', {
+      p_jeton: jeton,
+      p_id: id,
     }),
 
   /** « Qui l'a ? » : les collègues qui ont cette carte (Saison 2) en double. */

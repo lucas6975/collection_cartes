@@ -15,6 +15,7 @@ import { Admin } from './pages/Admin';
 import { Advent } from './pages/Advent';
 import { Bienvenue } from './pages/Bienvenue';
 import { Installer } from './pages/Installer';
+import { Marche } from './pages/Marche';
 import { estInstallee, rappelsStore } from './data/rappels';
 import { EtapeRappels, etapeRappels } from './components/Rappels';
 import { EtapeTirage, etapeTirage } from './avent/EtapeTirage';
@@ -142,6 +143,7 @@ export function App() {
             <Route path="collection" element={<Collection />} />
             <Route path="classement" element={<Classement />} />
             <Route path="echange" element={<Echange />} />
+            <Route path="marche" element={<Marche />} />
             <Route path="avent" element={<Advent />} />
             <Route path="avent/:jour" element={<AdventDay />} />
             <Route path="moi" element={<MesInscriptions />} />

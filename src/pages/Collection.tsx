@@ -163,6 +163,12 @@ export function Collection() {
               : 'Pas encore de doublon : ils arrivent vite en ouvrant tes packs !'}
           </p>
           <Link
+            to="/marche"
+            className="mt-3 mr-2 inline-flex h-10 items-center gap-2 rounded-xl bg-navy-950 px-4 text-sm font-bold text-sun shadow-sm"
+          >
+            🪙 Marché
+          </Link>
+          <Link
             to="/echange"
             className="mt-3 inline-flex h-10 items-center gap-2 rounded-xl bg-sun px-4 text-sm font-bold text-navy-950 shadow-sm hover:bg-sun-light"
           >
