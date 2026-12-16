@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { api, type QuiLa as Ligne } from '../../data/api';
 import { useIdentite } from '../../data/identite';
+import { Ulysscoin } from '../ui/Ulysscoin';
 
 export function QuiLa({ carte }: { carte: string }) {
   const { identite } = useIdentite();
@@ -62,7 +63,7 @@ export function QuiLa({ carte }: { carte: string }) {
                       to="/marche"
                       className="rounded-full bg-sun px-2 py-0.5 text-[11px] font-extrabold text-navy-950"
                     >
-                      🪙 aussi en vente
+                      <Ulysscoin /> aussi en vente
                     </Link>
                   )}
                   ×{l.exemplaires}

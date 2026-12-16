@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { api } from '../data/api';
 import { useIdentite } from '../data/identite';
+import { Ulysscoin } from './ui/Ulysscoin';
 
 const CLE = 'team-ulysse-marche-annonce';
 const CLE_S2 = 'team-ulysse-saison2-annonce';
@@ -24,9 +25,9 @@ const PAGES = [
     titre: 'Voici les Ulysscoins !',
     texte: 'La pièce d’or à l’effigie d’Ulysse (sans aucune valeur réelle). Elle sert au marché.',
     etapes: [
-      'Prime de bienvenue : 20 🪙 + 2 par pack déjà ouvert + 5 par case du calendrier réussie.',
-      'Chaque pack du jour ouvert : +10 🪙.',
-      'Chaque case du calendrier réussie : +15 🪙. Et tes ventes au marché !',
+      'Prime de bienvenue : 20 Ulysscoins + 2 par pack déjà ouvert + 5 par case du calendrier réussie.',
+      'Chaque pack du jour ouvert : +10 Ulysscoins.',
+      'Chaque case du calendrier réussie : +15 Ulysscoins. Et tes ventes au marché !',
     ],
   },
   {
@@ -142,7 +143,7 @@ export function LancementMarche() {
                 boxShadow: '0 0 0 8px rgba(245,197,66,.18), 0 18px 40px -12px rgba(245,197,66,.6)',
               }}
             >
-              {page === 0 ? '🪙' : page === 1 ? '🏷️' : '🛒'}
+              {page === 0 ? <Ulysscoin className="size-32" /> : page === 1 ? '🏷️' : '🛒'}
             </motion.div>
             <p className="mt-6 text-center text-[11px] font-extrabold tracking-[0.18em] text-sun uppercase">
               {p.surtitre}
@@ -153,7 +154,7 @@ export function LancementMarche() {
             <p className="mt-2 text-center text-[15px] text-white/85">{p.texte}</p>
             {page === 0 && solde !== null && (
               <p className="mx-auto mt-3 rounded-full bg-sun px-4 py-1.5 font-display text-lg font-extrabold text-navy-950">
-                Tu as déjà {solde} 🪙 !
+                Tu as déjà {solde} <Ulysscoin /> !
               </p>
             )}
             <ol className="mt-5 space-y-2.5">
@@ -172,7 +173,13 @@ export function LancementMarche() {
               className="mt-auto inline-flex h-14 w-full items-center justify-center gap-1 rounded-2xl bg-sun font-display text-[17px] font-extrabold text-navy-950 active:scale-[0.98]"
               style={{ marginTop: 24 }}
             >
-              {derniere ? 'Aller au marché 🪙' : 'Suivant'}
+              {derniere ? (
+                <>
+                  Aller au marché <Ulysscoin />
+                </>
+              ) : (
+                'Suivant'
+              )}
               {!derniere && <ChevronRight size={18} />}
             </button>
           </motion.div>

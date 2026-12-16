@@ -17,6 +17,7 @@ import { cartesDeSaison } from '../content/cards';
 import { SAISON_EN_COURS } from '../domain/saison';
 import { doublons, useGame } from '../data/store';
 import type { Card, CategoryId, Rarity } from '../domain/types';
+import { Ulysscoin } from '../components/ui/Ulysscoin';
 
 type Sort = 'numero' | 'date' | 'rarete';
 
@@ -166,7 +167,7 @@ export function Collection() {
             to="/marche"
             className="mt-3 mr-2 inline-flex h-10 items-center gap-2 rounded-xl bg-navy-950 px-4 text-sm font-bold text-sun shadow-sm"
           >
-            🪙 Marché
+            <Ulysscoin /> Marché
           </Link>
           <Link
             to="/echange"

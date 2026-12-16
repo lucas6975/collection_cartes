@@ -19,6 +19,7 @@ import { nbPossedees, useGame } from '../data/store';
 import { packDuJourOuvert } from '../domain/packs';
 import { ScenePack } from '../components/cards/ScenePack';
 import { useNoel } from '../data/noel';
+import { Ulysscoin } from '../components/ui/Ulysscoin';
 
 const ULYSSE_AVENT = `${import.meta.env.BASE_URL}avent/ulysse-noel-carte.webp`;
 const ULYSSE_COUCOU = `${import.meta.env.BASE_URL}ulysse-accueil.webp`;
@@ -249,9 +250,7 @@ export function Menu() {
             background: 'radial-gradient(circle at 90% 30%, rgba(245,197,66,.35), transparent 55%)',
           }}
         />
-        <span className="relative grid size-14 shrink-0 place-items-center rounded-2xl bg-sun text-3xl">
-          🪙
-        </span>
+        <Ulysscoin className="relative size-16 align-middle" />
         <div className="relative min-w-0 flex-1">
           <span className="text-[11px] font-extrabold tracking-[0.16em] text-sun uppercase">
             Nouveau · Saison 2

@@ -8,6 +8,7 @@ import { CARDS_SAISON_2 } from '../content/cards';
 import { categoriesDeSaison } from '../content/categories';
 import { CardFace } from './cards/GameCard';
 import { Icon } from './ui/Icon';
+import { Ulysscoin } from './ui/Ulysscoin';
 
 const BASE = import.meta.env.BASE_URL;
 const CLE = 'team-ulysse-saison2-annonce';
@@ -188,7 +189,7 @@ export function LancementSaison2() {
                 Tu as masqué ton nom dans le classement ? Tu n’apparais pas dans « Qui l’a ? ».
               </p>
               <div className="mt-3 rounded-2xl p-3 text-center text-[13px] ring-1 ring-white/15">
-                🔒 Bientôt : le <b>Marché des transferts</b> et les <b>Ulysscoins</b> 🪙
+                🔒 Bientôt : le <b>Marché des transferts</b> et les <b>Ulysscoins</b> <Ulysscoin />
               </div>
               <button
                 type="button"

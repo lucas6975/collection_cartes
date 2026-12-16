@@ -21,6 +21,7 @@ import {
 import { PackArt } from './cards/Pack';
 import { PackOpening } from './cards/PackOpening';
 import { CardFace } from './cards/GameCard';
+import { Ulysscoin } from './ui/Ulysscoin';
 
 const BASE = import.meta.env.BASE_URL;
 const CLE_FERME = 'team-ulysse-sondage-s2-ferme';
@@ -328,7 +329,7 @@ function TeaserMarche() {
         Vends tes doublons, achète les cartes qui te manquent, avec une nouvelle monnaie virtuelle.
       </p>
       <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-sun px-2.5 py-1 text-[11.5px] font-extrabold text-navy-950">
-        🪙 Les Ulysscoins · bientôt dévoilés
+        <Ulysscoin /> Les Ulysscoins · bientôt dévoilés
       </span>
       <div className="absolute top-10 right-3 flex" aria-hidden>
         {prix.map((c, i) => (
@@ -337,7 +338,7 @@ function TeaserMarche() {
               <Mini id={c.id} w={38} rot={0} />
             </div>
             <span className="relative -mt-2.5 block rounded-full bg-navy-950 px-1 py-0.5 text-center text-[10px] font-extrabold whitespace-nowrap text-sun ring-1 ring-sun/60">
-              {c.p} 🪙
+              {c.p} <Ulysscoin />
             </span>
           </div>
         ))}

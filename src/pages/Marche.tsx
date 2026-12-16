@@ -12,6 +12,7 @@ import { useMarche } from '../data/marche';
 import { useGame } from '../data/store';
 import { MAX_ANNONCES, VALEUR, vendable } from '../domain/marche';
 import type { Card } from '../domain/types';
+import { Ulysscoin } from '../components/ui/Ulysscoin';
 
 const CARTE = new Map(CARDS.map((c) => [c.id, c]));
 type Onglet = 'acheter' | 'vendre' | 'ventes';
@@ -24,7 +25,7 @@ export function Piece({ n, className }: { n: number | string; className?: string
         className,
       )}
     >
-      🪙 {n}
+      <Ulysscoin /> {n}
     </span>
   );
 }
@@ -66,7 +67,7 @@ function InscriptionMarche() {
 
   return (
     <div className="mx-auto max-w-md py-10 text-center">
-      <p className="text-4xl">🪙</p>
+      <Ulysscoin className="mx-auto size-24" />
       <h1 className="mt-2 font-display text-2xl font-extrabold text-navy-950">
         Marché des transferts
       </h1>
@@ -167,7 +168,9 @@ export function Marche() {
         <p className="relative text-[11px] font-extrabold tracking-[0.16em] text-sun uppercase">
           Mes Ulysscoins
         </p>
-        <p className="relative mt-1 font-display text-4xl font-extrabold">🪙 {solde ?? '…'}</p>
+        <p className="relative mt-1 font-display text-4xl font-extrabold">
+          <Ulysscoin /> {solde ?? '…'}
+        </p>
         <p className="relative mt-1 text-[13px] text-white/75">
           +10 par pack du jour · +15 par case du calendrier réussie · et tes ventes au marché.
         </p>
@@ -266,11 +269,15 @@ export function Marche() {
                           confirme === a.id ? 'bg-success text-white' : 'bg-navy-950 text-sun',
                         )}
                       >
-                        {tropCher
-                          ? 'Trop cher'
-                          : confirme === a.id
-                            ? `Confirmer · ${a.prix} 🪙`
-                            : 'Acheter'}
+                        {tropCher ? (
+                          'Trop cher'
+                        ) : confirme === a.id ? (
+                          <>
+                            Confirmer · {a.prix} <Ulysscoin />
+                          </>
+                        ) : (
+                          'Acheter'
+                        )}
                       </button>
                     )}
                   </div>
@@ -299,8 +306,8 @@ export function Marche() {
                     {choisie.nom}
                   </p>
                   <p className="mt-1 text-xs text-muted">
-                    {RARITY_BY_ID[choisie.rarete].nom} · valeur {VALEUR[choisie.rarete]} 🪙 · tu en
-                    as {possede.get(choisie.id)}
+                    {RARITY_BY_ID[choisie.rarete].nom} · valeur {VALEUR[choisie.rarete]}{' '}
+                    <Ulysscoin /> · tu en as {possede.get(choisie.id)}
                   </p>
                   <label className="mt-4 block text-sm font-bold text-navy-950">
                     Prix : <Piece n={prix} className="ml-1" />
@@ -329,7 +336,7 @@ export function Marche() {
                   onClick={() =>
                     void action(async () => {
                       await vendre(choisie.id, prix);
-                      toast(`${choisie.nom} est en vente à ${prix} 🪙`, 'success');
+                      toast(`${choisie.nom} est en vente à ${prix} Ulysscoins`, 'success');
                       setChoisie(null);
                       setOnglet('ventes');
                     })
@@ -361,7 +368,7 @@ export function Marche() {
                     ×{possede.get(c.id)}
                   </span>
                   <span className="mt-1 block text-center text-[11px] font-bold text-navy-950">
-                    jusqu’à {VALEUR[c.rarete]} 🪙
+                    jusqu’à {VALEUR[c.rarete]} <Ulysscoin />
                   </span>
                 </button>
               ))}
@@ -392,11 +399,17 @@ export function Marche() {
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-bold text-navy-950">{c.nom}</p>
                       <p className="text-xs text-muted">
-                        {a.etat === 'en_vente'
-                          ? `En vente à ${a.prix} 🪙`
-                          : a.etat === 'vendue'
-                            ? `Vendue ! +${a.prix} 🪙`
-                            : 'Retirée : revenue dans ta collection'}
+                        {a.etat === 'en_vente' ? (
+                          <>
+                            En vente à {a.prix} <Ulysscoin />
+                          </>
+                        ) : a.etat === 'vendue' ? (
+                          <>
+                            Vendue ! +{a.prix} <Ulysscoin />
+                          </>
+                        ) : (
+                          'Retirée : revenue dans ta collection'
+                        )}
                       </p>
                     </div>
                     {a.etat === 'en_vente' ? (
