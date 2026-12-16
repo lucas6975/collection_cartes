@@ -1,6 +1,7 @@
 // Règles des packs. Fonctions pures, testées. En production, le tirage est fait côté serveur
 // (fonction open_daily_pack de supabase/migrations) pour qu'il ne puisse pas être manipulé.
 
+import { SAISON_EN_COURS } from './saison';
 import type { Card, PackOpening, Progress, Rarity } from './types';
 
 export const CARTES_PAR_PACK = 5;
@@ -52,10 +53,10 @@ const ORDRE: Rarity[] = ['commune', 'peu-commune', 'rare', 'epique', 'legendaire
 export const CHANCE_COUP_DE_POUCE = 1 / 3;
 
 /**
- * Saison des cartes en cours. Passer à 2 au lancement de la Saison 2 : le boost ci-dessous
- * s'arrête et les packs redeviennent normaux (doublons, coup de pouce…).
+ * Saison des cartes en cours (domain/saison.ts). Depuis la Saison 2, le boost ci-dessous est
+ * arrêté et les packs sont redevenus normaux (doublons, coup de pouce…).
  */
-export const SAISON_EN_COURS: number = 1;
+export { SAISON_EN_COURS };
 
 /**
  * Boost de fin de Saison 1 (uniquement) : à partir de ce jour et jusqu'au lancement de la
@@ -209,12 +210,19 @@ export interface PackResult {
   debloquee: Card | null;
 }
 
-/** Ulysse se débloque dès que toutes les règles qui sauvent la vie sont dans la collection. */
+/**
+ * Les cartes Ulysse se débloquent dès que leur série est complète : les 5 règles qui sauvent la
+ * vie (Saison 1) ou les 5 normes de la Team (Saison 2).
+ */
 export function carteADebloquer(cards: Card[], possedees: Set<string>): Card | null {
-  const lsr = cards.filter((c) => c.categorie === 'lsr');
-  const secrete = cards.find((c) => c.deblocage === 'toutes-les-lsr');
-  if (!secrete || possedees.has(secrete.id) || lsr.length === 0) return null;
-  return lsr.every((c) => possedees.has(c.id)) ? secrete : null;
+  for (const secrete of cards.filter((c) => c.deblocage)) {
+    if (possedees.has(secrete.id)) continue;
+    const serie = cards.filter(
+      (c) => c.categorie === (secrete.deblocage === 'toutes-les-normes' ? 'normes' : 'lsr'),
+    );
+    if (serie.length && serie.every((c) => possedees.has(c.id))) return secrete;
+  }
+  return null;
 }
 
 /**

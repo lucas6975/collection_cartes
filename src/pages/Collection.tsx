@@ -12,7 +12,9 @@ import { GameCard } from '../components/cards/GameCard';
 import { Recyclage } from '../components/Recyclage';
 import { Icon } from '../components/ui/Icon';
 import { Chip, PageHeader, ProgressBar, Ring, cx } from '../components/ui/primitives';
-import { CATEGORIES, RARITIES, RARITY_BY_ID } from '../content/categories';
+import { RARITIES, RARITY_BY_ID, categoriesDeSaison } from '../content/categories';
+import { cartesDeSaison } from '../content/cards';
+import { SAISON_EN_COURS } from '../domain/saison';
 import { doublons, useGame } from '../data/store';
 import type { Card, CategoryId, Rarity } from '../domain/types';
 
@@ -21,8 +23,11 @@ type Sort = 'numero' | 'date' | 'rarete';
 const normalize = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export function Collection() {
-  const { progress, cards } = useGame();
+  const { progress } = useGame();
   const [params, setParams] = useSearchParams();
+  const saison = Number(params.get('saison')) === 1 ? 1 : SAISON_EN_COURS;
+  const cards = cartesDeSaison(saison);
+  const CATEGORIES = categoriesDeSaison(saison);
   const cat = (params.get('cat') as CategoryId | null) ?? null;
   const [rarete, setRarete] = useState<Rarity | ''>('');
   const [sort, setSort] = useState<Sort>('numero');
@@ -30,7 +35,8 @@ export function Collection() {
   const [missingOnly, setMissingOnly] = useState(false);
   const [detail, setDetail] = useState<Card | null>(null);
 
-  const owned = new Map(progress.cards.map((c) => [c.cardId, c]));
+  const ids = new Set(cards.map((c) => c.id));
+  const owned = new Map(progress.cards.filter((c) => ids.has(c.cardId)).map((c) => [c.cardId, c]));
   const total = cards.length;
   const ratio = owned.size / total;
   const nDoublons = doublons(progress).length;
@@ -60,6 +66,14 @@ export function Collection() {
       return a.numero - b.numero;
     });
 
+  const setSaison = (n: number) => {
+    const next = new URLSearchParams(params);
+    if (n === SAISON_EN_COURS) next.delete('saison');
+    else next.set('saison', String(n));
+    next.delete('cat');
+    setParams(next, { replace: true });
+  };
+
   const setCat = (id: CategoryId | null) => {
     const next = new URLSearchParams(params);
     if (id) next.set('cat', id);
@@ -82,6 +96,24 @@ export function Collection() {
         title="Ma collection"
         description="Chaque carte rappelle une règle de sécurité. Les cartes encore à découvrir montrent leur verso."
       >
+        <div className="mb-3 grid grid-cols-2 gap-1 rounded-2xl bg-navy-950/5 p-1" role="tablist">
+          {[2, 1].map((n) => (
+            <button
+              key={n}
+              type="button"
+              role="tab"
+              aria-selected={saison === n}
+              onClick={() => setSaison(n)}
+              className={cx(
+                'h-10 rounded-xl text-sm font-extrabold transition-colors',
+                saison === n ? 'bg-navy-950 text-sun shadow-sm' : 'text-navy-950/60',
+              )}
+            >
+              Saison {n}
+              {n === SAISON_EN_COURS ? ' · en cours' : ' · terminée'}
+            </button>
+          ))}
+        </div>
         <div className="panel flex items-center gap-4 px-5 py-4">
           <Ring value={ratio} size={64} stroke={6} color="#F5C542">
             <span className="text-sm font-extrabold text-navy">{Math.round(ratio * 100)}%</span>
@@ -91,7 +123,11 @@ export function Collection() {
               {owned.size}
               <span className="text-base text-muted">/{total}</span>
             </p>
-            <p className="text-xs text-muted">{total - owned.size} cartes manquantes</p>
+            <p className="text-xs text-muted">
+              {saison === SAISON_EN_COURS
+                ? `${total - owned.size} cartes manquantes`
+                : 'Saison terminée : ces cartes ne sortent plus des packs.'}
+            </p>
           </div>
         </div>
       </PageHeader>

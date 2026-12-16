@@ -34,6 +34,12 @@ export interface EcartVisite {
   cree_le: string;
 }
 
+export interface QuiLa {
+  prenom: string;
+  nom: string;
+  exemplaires: number;
+}
+
 export interface VoteAdmin {
   prenom: string;
   nom: string;
@@ -313,7 +319,13 @@ export const api = {
     jeton: string,
     packs: { jour: string; at: string }[],
     cartes: number,
-    extra?: { legendaires: number; admin: boolean; masque: boolean },
+    extra?: {
+      legendaires: number;
+      admin: boolean;
+      masque: boolean;
+      saison?: number;
+      doublons?: Record<string, number>;
+    },
   ) =>
     rpc<null>(
       'envoyer_packs',
@@ -325,6 +337,7 @@ export const api = {
             p_legendaires: extra.legendaires,
             p_admin: extra.admin,
             p_masque: extra.masque,
+            ...(extra.saison ? { p_saison: extra.saison, p_doublons: extra.doublons ?? {} } : {}),
           }
         : { p_jeton: jeton, p_packs: packs, p_cartes: cartes },
     ),
@@ -335,6 +348,10 @@ export const api = {
       if (jeton) return rpc<LigneClassement[]>('classement', { p_jeton: jeton });
       throw e;
     }),
+
+  /** « Qui l'a ? » : les collègues qui ont cette carte (Saison 2) en double. */
+  quiLa: (jeton: string, carte: string) =>
+    rpc<QuiLa[]>('qui_la', { p_jeton: jeton, p_carte: carte }),
 
   adminPacks: (code: string) => rpc<SuiviPacks[]>('admin_packs', { p_code: code }),
 

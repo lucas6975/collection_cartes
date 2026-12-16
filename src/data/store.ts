@@ -5,7 +5,7 @@
 // sa collection à chaque visite, sur le même appareil et le même navigateur.
 
 import { useSyncExternalStore } from 'react';
-import { CARDS } from '../content/cards';
+import { CARDS, CARDS_EN_COURS } from '../content/cards';
 import {
   carteADebloquer,
   jourDe,
@@ -91,7 +91,7 @@ class Game {
    */
   private ouvrir(bonus: boolean): PackResultat {
     const now = new Date();
-    const res = ouvrirPack(CARDS, this.state.progress, now, bonus);
+    const res = ouvrirPack(CARDS_EN_COURS, this.state.progress, now, bonus);
     const perso = !this.state.progress.cartePerso;
     const progress = perso ? { ...res.progress, cartePerso: now.toISOString() } : res.progress;
     this.commit(progress);
@@ -150,7 +150,7 @@ class Game {
     if (p.roue) throw new Error('Tu as déjà tourné la roue !');
     const index = forcer ? CASES.findIndex((c) => c.id === forcer) : tirerCase();
     const gain = CASES[index].id;
-    const carte = carteGagnee(gain, p, CARDS);
+    const carte = carteGagnee(gain, p, CARDS_EN_COURS);
     let next: Progress = { ...p, roue: { jour, gain, carteId: carte?.id, recupere: !!carte } };
     let debloquee = null;
     if (carte) {
@@ -240,10 +240,10 @@ export function doublons(p: Progress): string[] {
   return p.cards.filter((c) => c.count > 1 && !secretes.has(c.cardId)).map((c) => c.cardId);
 }
 
-/** Cartes qui manquent à la collection (sauf la carte secrète Ulysse, qui ne s'échange pas). */
+/** Cartes de la saison en cours qui manquent (sauf la carte secrète Ulysse, qui ne s'échange pas). */
 export function manquantes(p: Progress): string[] {
   const possedees = new Set(p.cards.map((c) => c.cardId));
-  return CARDS.filter((c) => !c.deblocage && !possedees.has(c.id)).map((c) => c.id);
+  return CARDS_EN_COURS.filter((c) => !c.deblocage && !possedees.has(c.id)).map((c) => c.id);
 }
 
 export interface PackResultat extends PackResult {
@@ -255,5 +255,11 @@ export const game = new Game();
 
 export function useGame() {
   const state = useSyncExternalStore(game.subscribe, game.getState);
-  return { progress: state.progress, cards: CARDS };
+  return { progress: state.progress, cards: CARDS_EN_COURS };
+}
+
+/** Nombre de cartes différentes possédées parmi `cards` (par défaut : la saison en cours). */
+export function nbPossedees(p: Progress, cards = CARDS_EN_COURS): number {
+  const ids = new Set(cards.map((c) => c.id));
+  return p.cards.filter((c) => ids.has(c.cardId)).length;
 }

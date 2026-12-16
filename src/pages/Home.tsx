@@ -54,7 +54,8 @@ export function Home() {
   const { codeAdmin } = useIdentite();
 
   const total = cards.length;
-  const owned = new Map(progress.cards.map((c) => [c.cardId, c]));
+  const ids = new Set(cards.map((c) => c.id));
+  const owned = new Map(progress.cards.filter((c) => ids.has(c.cardId)).map((c) => [c.cardId, c]));
   const ouvert = packDuJourOuvert(progress, now);
   const maSerie = serie(progress, now);
   const premierPack = progress.packs.length === 0;

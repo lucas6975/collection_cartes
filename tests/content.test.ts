@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { CARDS } from '../src/content/cards';
+import { CARDS, CARDS_SAISON_1, CARDS_SAISON_2 } from '../src/content/cards';
 import { CATEGORIES } from '../src/content/categories';
 import { ICONS } from '../src/components/ui/Icon';
 
 describe('cartes', () => {
   it('identifiants et numéros uniques, numérotés de 1 à N', () => {
     expect(new Set(CARDS.map((c) => c.id)).size).toBe(CARDS.length);
-    expect(CARDS.map((c) => c.numero).sort((a, b) => a - b)).toEqual(CARDS.map((_, i) => i + 1));
+    for (const saison of [CARDS_SAISON_1, CARDS_SAISON_2]) {
+      expect(saison).toHaveLength(36);
+      expect(saison.map((c) => c.numero).sort((a, b) => a - b)).toEqual(
+        saison.map((_, i) => i + 1),
+      );
+    }
   });
 
   it('chaque famille classique contient toutes les raretés', () => {
@@ -23,10 +28,18 @@ describe('cartes', () => {
   });
 
   it('les 5 règles qui sauvent la vie et Ulysse sont légendaires', () => {
-    const speciales = CARDS.filter((c) => c.categorie === 'lsr' || c.categorie === 'ulysse');
-    expect(speciales.map((c) => c.numero)).toEqual([31, 32, 33, 34, 35, 36]);
-    expect(speciales.every((c) => c.rarete === 'legendaire')).toBe(true);
-    expect(CARDS.filter((c) => c.deblocage).map((c) => c.id)).toEqual(['ulysse']);
+    for (const [saison, serie] of [
+      [CARDS_SAISON_1, 'lsr'],
+      [CARDS_SAISON_2, 'normes'],
+    ] as const) {
+      const speciales = saison.filter((c) => c.categorie === serie || c.categorie === 'ulysse');
+      expect(speciales.map((c) => c.numero)).toEqual([31, 32, 33, 34, 35, 36]);
+      expect(speciales.every((c) => c.rarete === 'legendaire')).toBe(true);
+    }
+    expect(CARDS.filter((c) => c.deblocage).map((c) => c.id)).toEqual([
+      'ulysse',
+      's2-ulysse-capitaine',
+    ]);
   });
 
   it('chaque carte cite au moins une source et a une icône connue', () => {

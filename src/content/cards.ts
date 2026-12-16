@@ -1,10 +1,13 @@
 import type { Card } from '../domain/types';
 import { A_VERIFIER, SRC, codeTravail, norme } from './sources';
+import { CARDS_SAISON_2 } from './cardsSaison2';
+export { CARDS_SAISON_2 };
+import { SAISON_EN_COURS } from '../domain/saison';
 
 type CardInput = Omit<Card, 'verification'>;
 const card = (c: CardInput): Card => ({ ...c, verification: A_VERIFIER });
 
-export const CARDS: Card[] = [
+export const CARDS_SAISON_1: Card[] = [
   // ───────────── Sécurité incendie ─────────────
   card({
     id: 'triangle-du-feu',
@@ -610,3 +613,13 @@ export const CARDS: Card[] = [
     sources: [SRC.teamUlysse],
   }),
 ];
+
+/** Toutes les cartes du jeu, toutes saisons confondues (pour retrouver une carte par son id). */
+export const CARDS: Card[] = [...CARDS_SAISON_1, ...CARDS_SAISON_2];
+
+export const saisonDe = (c: Card) => c.saison ?? 1;
+export const cartesDeSaison = (saison: number) => CARDS.filter((c) => saisonDe(c) === saison);
+/** Cartes de la saison en cours : ce sont elles qui sortent des packs. */
+export const CARDS_EN_COURS = cartesDeSaison(SAISON_EN_COURS);
+export const totalSaison = (c: Card) =>
+  saisonDe(c) === 2 ? CARDS_SAISON_2.length : CARDS_SAISON_1.length;

@@ -1,7 +1,9 @@
-# Saison 2 — plan validé (en attente de lancement)
+# Saison 2 — plan validé
 
-Rien de ce document n'est encore dans l'appli. Il garde tout ce qui a été décidé, pour le jour
-où la Saison 2 sera lancée. Les maquettes ont été faites le 6 décembre 2026.
+**Lancée le 16 décembre 2026 (temps 1 du lancement) :** les 36 cartes (`src/content/cardsSaison2.ts`),
+l'album par saison, le classement Saison 2 et « Qui l'a ? » (`supabase/maj-saison2.sql`), l'écran
+d'annonce (`src/components/LancementSaison2.tsx`). Restent à faire : Ulysscoins + marché, puis
+défis. Les maquettes ont été faites le 6 décembre 2026.
 
 ## Principes
 

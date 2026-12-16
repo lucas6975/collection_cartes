@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CARDS } from '../src/content/cards';
+import { queDesNouvelles as qdn } from '../src/domain/packs';
+import { CARDS_SAISON_1 as CARDS, CARDS_SAISON_2 } from '../src/content/cards';
 import {
   CARTES_PAR_PACK,
   PackIndisponible,
@@ -221,17 +222,8 @@ describe('boost Saison 2 : que des cartes nouvelles', () => {
     }
   });
 
-  it('s’applique aux packs ouverts à partir du 12 décembre 2026', () => {
-    const avant = ouvrirPack(CARDS, progressionVide('u'), new Date(2026, 11, 11, 9));
-    expect(avant.nouvelles.filter(Boolean).length).toBeGreaterThan(0);
-    let p = progressionVide('u');
-    for (let d = 12; d <= 18; d++) {
-      const res = ouvrirPack(CARDS, p, new Date(2026, 11, d, 9));
-      expect(res.nouvelles.every(Boolean)).toBe(true);
-      p = res.progress;
-    }
-    // 7 packs × 5 nouvelles cartes = les 35 cartes des packs, puis Ulysse débloqué.
-    expect(p.cards).toHaveLength(CARDS.length);
+  it('est arrêté depuis le lancement de la Saison 2', () => {
+    expect(qdn(new Date(2026, 11, 16, 9))).toBe(false);
   });
 
   it('ne concerne que la Saison 1 : en Saison 2, les packs redeviennent normaux', async () => {
@@ -240,5 +232,22 @@ describe('boost Saison 2 : que des cartes nouvelles', () => {
     expect(queDesNouvelles(jour, 1)).toBe(true);
     expect(queDesNouvelles(jour, 2)).toBe(false);
     expect(queDesNouvelles(new Date(2026, 11, 11, 9), 1)).toBe(false);
+  });
+});
+
+describe('Saison 2', () => {
+  it('les packs ne donnent que des cartes de la Saison 2', async () => {
+    const { CARDS_EN_COURS } = await import('../src/content/cards');
+    const { ouvrirPack: ouvrir, progressionVide: vide } = await import('../src/domain/packs');
+    const res = ouvrir(CARDS_EN_COURS, vide('s2'), new Date(2026, 11, 16, 9));
+    expect(res.cards.every((c) => c.saison === 2)).toBe(true);
+  });
+
+  it('Ulysse Capitaine se débloque avec les 5 normes', async () => {
+    const { carteADebloquer } = await import('../src/domain/packs');
+    const normes = CARDS_SAISON_2.filter((c) => c.categorie === 'normes').map((c) => c.id);
+    expect(normes).toHaveLength(5);
+    expect(carteADebloquer(CARDS_SAISON_2, new Set(normes))?.id).toBe('s2-ulysse-capitaine');
+    expect(carteADebloquer(CARDS_SAISON_2, new Set(normes.slice(1)))).toBeNull();
   });
 });

@@ -12,6 +12,8 @@ export interface CategoryMeta {
   fond: string;
   /** Famille spéciale, composée uniquement de cartes légendaires. */
   speciale?: boolean;
+  /** Saison de la famille (1 si absent). */
+  saison?: 1 | 2;
 }
 
 export const CATEGORIES: CategoryMeta[] = [
@@ -74,11 +76,74 @@ export const CATEGORIES: CategoryMeta[] = [
     id: 'ulysse',
     nom: 'Team Ulysse',
     court: 'Team Ulysse',
-    description: 'La carte secrète de la mascotte, débloquée avec les 5 règles qui sauvent la vie.',
+    description: 'Les cartes secrètes de la mascotte, débloquées en complétant une série spéciale.',
     icone: 'HardHat',
     couleur: '#B07A0E',
     fond: '#FFF6D8',
     speciale: true,
+  },
+  // ───────────── Saison 2 ─────────────
+  {
+    id: 'formation',
+    nom: 'Formations & habilitations',
+    court: 'Formations',
+    description: 'Être formé, habilité et autorisé avant d’agir.',
+    icone: 'GraduationCap',
+    couleur: '#0E7490',
+    fond: '#E4F3F6',
+    saison: 2,
+  },
+  {
+    id: 'environnement',
+    nom: 'Environnement & tri des déchets',
+    court: 'Environnement',
+    description: 'Trier, stocker et éliminer ses déchets dans les bonnes filières.',
+    icone: 'Recycle',
+    couleur: '#3F8F3A',
+    fond: '#EAF4E8',
+    saison: 2,
+  },
+  {
+    id: 'route',
+    nom: 'Sécurité routière',
+    court: 'Route',
+    description: 'Le risque routier, première cause de mortalité au travail.',
+    icone: 'Car',
+    couleur: '#C2410C',
+    fond: '#FBEDE5',
+    saison: 2,
+  },
+  {
+    id: 'rps',
+    nom: 'Santé mentale & RPS',
+    court: 'Santé mentale',
+    description: 'Stress, déconnexion, harcèlement : prendre soin de sa tête aussi.',
+    icone: 'Brain',
+    couleur: '#BE185D',
+    fond: '#FBE8F1',
+    saison: 2,
+  },
+  {
+    id: 'entreprises',
+    nom: 'Entreprises extérieures',
+    court: 'Entreprises ext.',
+    description: 'Accueillir et travailler en sécurité avec les intervenants extérieurs.',
+    icone: 'Handshake',
+    couleur: '#4338CA',
+    fond: '#ECEBFA',
+    saison: 2,
+  },
+  {
+    id: 'normes',
+    nom: 'Les Normes de la Team',
+    court: 'Normes',
+    description:
+      'Série spéciale de 5 légendaires : réunis-les toutes pour débloquer Ulysse Capitaine.',
+    icone: 'Award',
+    couleur: '#0F766E',
+    fond: '#E3F3F1',
+    speciale: true,
+    saison: 2,
   },
 ];
 
@@ -106,3 +171,9 @@ export const NATURE_LABEL = {
   recommandation: 'Recommandation de prévention',
   'pratique-interne': 'Pratique interne',
 } as const;
+
+/** Familles d'une saison, la famille Ulysse en dernier (elle apparaît dans les deux saisons). */
+export const categoriesDeSaison = (saison: number) => [
+  ...CATEGORIES.filter((c) => c.id !== 'ulysse' && (c.saison ?? 1) === saison),
+  CATEGORY_BY_ID.ulysse,
+];

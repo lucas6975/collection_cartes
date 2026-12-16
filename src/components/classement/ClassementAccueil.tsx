@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { Link } from 'react-router';
 import { pourTop, trier, useClassement } from '../../data/classement';
 import { useIdentite } from '../../data/identite';
-import { useGame } from '../../data/store';
+import { nbPossedees, useGame } from '../../data/store';
 import { PodiumAnime } from './PodiumAnime';
 
 /** Accueil : top 3 des collectionneurs et ma place. */
@@ -66,7 +66,7 @@ export function ClassementAccueil() {
         <p className="text-[12.5px] leading-snug text-muted">
           {codeAdmin
             ? '🔧 Compte administrateur : tu es hors classement (cartes de test).'
-            : `Tu as ${progress.cards.length} cartes. Ta place arrive dans un instant…`}
+            : `Tu as ${nbPossedees(progress)} cartes Saison 2. Ta place arrive dans un instant…`}
         </p>
       )}
       <div className="mt-3 flex items-center justify-between text-[13px] font-bold">

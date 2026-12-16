@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { Confetti } from '../../avent/ui';
 import { RARITY_BY_ID } from '../../content/categories';
 import type { Card, Rarity } from '../../domain/types';
-import { useGame, type PackResultat } from '../../data/store';
+import { nbPossedees, useGame, type PackResultat } from '../../data/store';
 import { repliqueCarte, replique, type Replique } from '../../data/voix';
 import { Button, cx } from '../ui/primitives';
 import { CardBack } from './CardBack';
@@ -477,9 +477,11 @@ function CarteSecrete({
       <div>
         <p className="eyebrow text-sun">Carte secrète débloquée</p>
         <h2 className="mt-1 font-display text-2xl font-extrabold text-white">
-          Les 5 règles sont réunies !
+          {card.deblocage === 'toutes-les-normes'
+            ? 'Les 5 normes sont réunies !'
+            : 'Les 5 règles sont réunies !'}
         </h2>
-        <p className="mt-1 text-sm text-white/70">Ulysse rejoint ta collection.</p>
+        <p className="mt-1 text-sm text-white/70">{card.nom} rejoint ta collection.</p>
       </div>
       <div className="flex h-10 items-center">{revelee && <Banniere rarete="legendaire" />}</div>
       <div className="relative" style={GRANDE}>
@@ -665,7 +667,7 @@ function Recap({
   const meilleure = cartes.reduce((m, c) =>
     RARITY_BY_ID[c.rarete].rang > RARITY_BY_ID[m.rarete].rang ? c : m,
   );
-  const possedees = progress.cards.length;
+  const possedees = nbPossedees(progress);
   // La plus rare au centre de l'éventail.
   const ordre = [...cartes].sort(
     (a, b) => RARITY_BY_ID[a.rarete].rang - RARITY_BY_ID[b.rarete].rang,

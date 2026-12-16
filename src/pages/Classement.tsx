@@ -3,9 +3,9 @@ import { ArrowLeft, Repeat } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Avatar, cx } from '../components/ui/primitives';
-import { CARDS } from '../content/cards';
+import { CARDS_EN_COURS } from '../content/cards';
 import { avatarDe, evolution, trier, useClassement, type Tri } from '../data/classement';
-import { useGame } from '../data/store';
+import { nbPossedees, useGame } from '../data/store';
 import { PodiumAnime } from '../components/classement/PodiumAnime';
 
 /** Flèche verte (montée), rouge (descente), tiret (stable), « new » (nouveau venu). */
@@ -36,7 +36,7 @@ export function Classement() {
   const [tri, setTri] = useState<Tri>('cartes');
   const t = lignes ? trier(lignes, tri) : [];
   const max = Math.max(1, ...t.map((x) => (tri === 'cartes' ? x.cartes : x.echanges)));
-  const manque = CARDS.length - progress.cards.length;
+  const manque = CARDS_EN_COURS.length - nbPossedees(progress);
   // Montées / descentes depuis la veille (comme un classement de foot).
 
   return (

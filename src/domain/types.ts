@@ -1,7 +1,22 @@
 // Modèle de données. Le schéma SQL (supabase/migrations) en est la traduction côté serveur.
 
 export type CategoryId =
-  'incendie' | 'epi' | 'risques' | 'postures' | 'organisation' | 'lsr' | 'ulysse';
+  | 'incendie'
+  | 'epi'
+  | 'risques'
+  | 'postures'
+  | 'organisation'
+  | 'lsr'
+  | 'ulysse'
+  // Saison 2
+  | 'formation'
+  | 'environnement'
+  | 'route'
+  | 'rps'
+  | 'entreprises'
+  | 'normes';
+
+export type Saison = 1 | 2;
 
 export type Rarity = 'commune' | 'peu-commune' | 'rare' | 'epique' | 'legendaire';
 
@@ -28,6 +43,8 @@ export interface Verification {
 
 export interface Card {
   id: string;
+  /** Saison de la carte (1 si absent). Le numéro est propre à chaque saison. */
+  saison?: Saison;
   numero: number;
   nom: string;
   categorie: CategoryId;
@@ -37,9 +54,15 @@ export interface Card {
   /** Illustration personnalisée (URL), prioritaire sur l'icône. */
   image?: string;
   /** Illustration spéciale : une règle qui sauve la vie (gros chiffre) ou la mascotte. */
-  art?: { type: 'lsr'; chiffre: number; couleur: string } | { type: 'mascotte' };
-  /** Carte qui ne sort jamais d'un pack : elle se débloque en réunissant toutes les LSR. */
-  deblocage?: 'toutes-les-lsr';
+  art?:
+    | { type: 'lsr'; chiffre: number; couleur: string }
+    | { type: 'norme'; code: string; couleur: string }
+    | { type: 'mascotte' };
+  /**
+   * Carte qui ne sort jamais d'un pack : elle se débloque en réunissant toutes les LSR
+   * (Saison 1) ou toutes les normes (Saison 2).
+   */
+  deblocage?: 'toutes-les-lsr' | 'toutes-les-normes';
   description: string;
   info: string;
   leSavaisTu: string;

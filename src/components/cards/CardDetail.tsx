@@ -1,3 +1,6 @@
+import { saisonDe } from '../../content/cards';
+import { SAISON_EN_COURS } from '../../domain/saison';
+import { QuiLa } from './QuiLa';
 import {
   BadgeCheck,
   CalendarDays,
@@ -131,7 +134,7 @@ export function CardDetail({
               </span>
               <span className="text-line">•</span>
               <span className="text-xs font-semibold text-muted">
-                N° {String(card.numero).padStart(3, '0')}
+                {saisonDe(card) === 2 ? 'Saison 2 · ' : ''}N° {String(card.numero).padStart(3, '0')}
               </span>
             </div>
             <h2 className="mt-2 text-2xl font-extrabold text-navy-950 sm:text-3xl">
@@ -187,6 +190,9 @@ export function CardDetail({
                   elle est difficile à trouver.
                 </p>
               </div>
+            )}
+            {!owned && saisonDe(card) === SAISON_EN_COURS && !card.deblocage && (
+              <QuiLa carte={card.id} />
             )}
           </div>
         </div>

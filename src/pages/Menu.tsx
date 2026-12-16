@@ -15,7 +15,7 @@ import { useAvent } from '../avent/progress';
 import { NOEL, Neige } from '../avent/ui';
 import { useIdentite } from '../data/identite';
 import { useDecalageHorloge } from '../data/heure';
-import { useGame } from '../data/store';
+import { nbPossedees, useGame } from '../data/store';
 import { packDuJourOuvert } from '../domain/packs';
 import { ScenePack } from '../components/cards/ScenePack';
 import { useNoel } from '../data/noel';
@@ -227,7 +227,7 @@ export function Menu() {
             </div>
             <div className="relative mt-auto pt-6">
               <p className="text-sm font-semibold text-white/90">
-                {progress.cards.length}/{cards.length} cartes ·{' '}
+                Saison 2 · {nbPossedees(progress, cards)}/{cards.length} cartes ·{' '}
                 {packOuvert ? 'pack du jour ouvert' : 'ton pack t’attend !'}
               </p>
               <span className="mt-3 inline-flex items-center gap-2 rounded-xl bg-sun px-4 py-2.5 text-sm font-bold text-navy-950 shadow-lg shadow-sun/20">

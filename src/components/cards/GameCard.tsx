@@ -2,6 +2,7 @@ import { Lock } from 'lucide-react';
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react';
 import type { CSSProperties, PointerEvent } from 'react';
 import { CATEGORY_BY_ID, RARITY_BY_ID } from '../../content/categories';
+import { saisonDe, totalSaison } from '../../content/cards';
 import type { Card, Rarity } from '../../domain/types';
 import { Icon } from '../ui/Icon';
 import { Holo } from './Holo';
@@ -79,6 +80,7 @@ export function CardArt({ card, size }: { card: Card; size: 'sm' | 'md' | 'lg' }
   const r = RARITY_BY_ID[card.rarete].rang;
   const iconSize = size === 'sm' ? 30 : size === 'md' ? 52 : 76;
   if (card.art?.type === 'lsr') return <ArtLsr card={card} size={size} />;
+  if (card.art?.type === 'norme') return <ArtNorme card={card} size={size} />;
   if (card.art?.type === 'mascotte') return <ArtMascotte size={size} />;
   if (card.image) {
     return (
@@ -181,6 +183,65 @@ function ArtLsr({ card, size }: { card: Card; size: 'sm' | 'md' | 'lg' }) {
   );
 }
 
+/** Série « Les Normes de la Team » (Saison 2) : grand code de la norme façon tampon de certification. */
+function ArtNorme({ card, size }: { card: Card; size: 'sm' | 'md' | 'lg' }) {
+  if (card.art?.type !== 'norme') return null;
+  const { code, couleur } = card.art;
+  const k = size === 'sm' ? 0.45 : size === 'md' ? 0.72 : 1;
+  const iso = /^\d+$/.test(code);
+  return (
+    <div
+      className="absolute inset-0 overflow-hidden"
+      style={{ background: `linear-gradient(140deg, ${couleur} 0%, ${mix(couleur)} 110%)` }}
+    >
+      <div className="absolute inset-0 opacity-[0.16]" style={POINTS(size)} />
+      <span
+        className="absolute left-[7%] top-[7%] rounded-full bg-black/25 font-bold uppercase tracking-wider text-white"
+        style={{ fontSize: 10 * k + 1, padding: `${2 * k}px ${7 * k}px` }}
+      >
+        Normes
+      </span>
+      <span
+        className="absolute right-[7%] top-[7%] grid place-items-center rounded-full bg-white/20"
+        style={{ width: 34 * k, height: 34 * k }}
+      >
+        <Icon name={card.icone} size={20 * k} strokeWidth={2} color="white" />
+      </span>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <div
+          className="grid place-items-center rounded-full border-white/70 text-center"
+          style={{
+            width: 132 * k,
+            height: 132 * k,
+            borderWidth: 3 * k,
+            boxShadow: `0 0 0 ${7 * k}px rgba(255,255,255,0.1), inset 0 0 0 ${5 * k}px rgba(255,255,255,0.12)`,
+          }}
+        >
+          <div>
+            {iso && (
+              <span
+                className="block font-display font-extrabold tracking-[0.2em] text-white/85"
+                style={{ fontSize: 15 * k }}
+              >
+                ISO
+              </span>
+            )}
+            <span
+              className="block font-display font-extrabold italic leading-none text-white"
+              style={{
+                fontSize: (code.length > 4 ? 34 : 40) * k,
+                textShadow: `${3 * k}px ${3 * k}px 0 rgba(0,0,0,0.2)`,
+              }}
+            >
+              {code}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** Carte secrète : Ulysse en entier sur fond de rayons dorés. */
 function ArtMascotte({ size }: { size: 'sm' | 'md' | 'lg' }) {
   return (
@@ -253,12 +314,16 @@ export function CardFace({
             {cat.court}
           </span>
           <span
-            className="font-display font-bold tracking-wide text-navy/40"
+            className="shrink-0 font-display font-bold tracking-wide whitespace-nowrap text-navy/40"
             style={{ fontSize: size === 'sm' ? 8 : 10 }}
           >
-            {size === 'sm'
-              ? `N° ${String(card.numero).padStart(3, '0')}`
-              : `${String(card.numero).padStart(3, '0')}/${String(total).padStart(3, '0')}`}
+            {saisonDe(card) === 2
+              ? size === 'lg'
+                ? `S2 · ${String(card.numero).padStart(3, '0')}/${String(totalSaison(card)).padStart(3, '0')}`
+                : `S2·${String(card.numero).padStart(3, '0')}`
+              : size === 'sm'
+                ? `N° ${String(card.numero).padStart(3, '0')}`
+                : `${String(card.numero).padStart(3, '0')}/${String(total).padStart(3, '0')}`}
           </span>
         </div>
         <div
