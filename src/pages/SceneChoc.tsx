@@ -93,10 +93,27 @@ export function SceneChoc() {
   if (!ouverte) return <Patience />;
   return (
     <div className="min-h-dvh bg-[#F3F5F9] text-ink">
-      <div className="mx-auto max-w-md pb-10">
+      <div className="mx-auto max-w-md pb-28">
         {id === 'sst' ? <FicheSst /> : etape ? <PageEtape key={etape.id} e={etape} /> : <Accueil />}
       </div>
+      <RetourAppli />
     </div>
+  );
+}
+
+/** Toujours visible : revenir à l'appli (la scène choc s'affiche sans le reste de l'appli). */
+function RetourAppli() {
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        location.hash = '#/';
+        location.reload();
+      }}
+      className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-50 -translate-x-1/2 rounded-full bg-navy-950 px-5 py-3 text-sm font-extrabold whitespace-nowrap text-white shadow-lg shadow-navy-950/30 active:scale-95"
+    >
+      ← Retour à l’appli Team Ulysse
+    </button>
   );
 }
 
