@@ -24,6 +24,7 @@ import { BanniereEvacuation } from '../BanniereEvacuation';
 import { SondageSaison2 } from '../SondageSaison2';
 import { LancementSaison2 } from '../LancementSaison2';
 import { LancementMarche } from '../LancementMarche';
+import { AlerteSceneChoc } from '../AlerteSceneChoc';
 import { useAccesSecurite } from '../../data/accesSecurite';
 import { AVATAR_NOEL_URL, Guirlande } from '../noel/Noel';
 import { Avatar, cx } from '../ui/primitives';
@@ -205,6 +206,7 @@ export function AppShell() {
       <SondageSaison2 />
       <LancementSaison2 />
       <LancementMarche />
+      <AlerteSceneChoc />
       <main className="mx-auto w-full max-w-[1180px] px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-6 sm:px-6 sm:pb-16 md:pt-8">
         <AnimatePresence mode="wait">
           <motion.div
