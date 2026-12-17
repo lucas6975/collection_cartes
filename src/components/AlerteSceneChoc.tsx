@@ -101,7 +101,7 @@ export function AlerteSceneChoc() {
           className="mt-5 space-y-3 text-[15.5px] leading-snug text-white/85"
         >
           <p>
-            Ce jeudi, Ulysse a fait un malaise à l’atelier. Les QR codes posés sur lui vous
+            Ce jeudi, Ulysse a fait un malaise à l’entrée du site. Les QR codes posés sur lui vous
             guidaient, pas à pas, pour lui porter secours.
           </p>
           <p className="font-bold text-white">
